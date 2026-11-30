@@ -1,8 +1,6 @@
-import { TextP, TextPS } from "@/components/textSystem";
 import { paint } from "@/utils/paint";
-import * as Haptics from "expo-haptics";
-import { type ComponentRef, useMemo, useRef, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { type ComponentRef, useMemo, useRef } from "react";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { useCSSVariable } from "uniwind";
 
 export type HeatmapDay = {
@@ -19,21 +17,6 @@ const CELL_SIZE = 14;
 const CELL_GAP = 4;
 
 const LEVEL_OPACITY = [0.35, 0.65, 1]; // Weak, medium and strong shade.
-const WEEKDAY_LABELS = ["Man", "", "Ons", "", "Fre", "", ""];
-const MONTH_LABELS = [
-  "jan",
-  "feb",
-  "mar",
-  "apr",
-  "mai",
-  "jun",
-  "jul",
-  "aug",
-  "sep",
-  "okt",
-  "nov",
-  "des",
-];
 
 function dayKey(date: Date) {
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
@@ -76,7 +59,6 @@ export function Heatmap({ days, weeks = 26 }: HeatmapProps) {
   const emptyColor = paint(empty, "#eef1f4");
 
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  const [selected, setSelected] = useState<Date | null>(null);
 
   // Adds up all entries on the same day.
   const amounts = useMemo(() => {
@@ -125,102 +107,31 @@ export function Heatmap({ days, weeks = 26 }: HeatmapProps) {
     };
   };
 
-  const onDayPress = (date: Date) => {
-    Haptics.selectionAsync();
-    setSelected(date);
-  };
-
   return (
     <View className="bg-background py-6 px-5 rounded-[27px]">
-      <View style={styles.row}>
-        <View style={styles.weekdays}>
-          {WEEKDAY_LABELS.map((label, index) => (
-            <View key={index} style={styles.cellRow}>
-              <TextPS className="text-text-muted text-[11px]">{label}</TextPS>
-            </View>
-          ))}
-        </View>
-
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          ref={scrollRef}
-          onContentSizeChange={() =>
-            scrollRef.current?.scrollToEnd({ animated: false })
-          } // Start on the newest week.
-        >
-          <View>
-            <View style={styles.row}>
-              {columns.map((column, week) => {
-                const month = column[0].getMonth();
-                const isNewMonth =
-                  week === 0 || columns[week - 1][0].getMonth() !== month;
-                // Label a month only if it has room, so labels never overlap.
-                const hasRoom = columns
-                  .slice(week + 1, week + 3)
-                  .every((next) => next[0].getMonth() === month);
-                return (
-                  <View key={week} style={styles.monthCell}>
-                    {isNewMonth && hasRoom && (
-                      <TextPS
-                        className="text-text-muted text-[11px]"
-                        style={styles.monthLabel}
-                      >
-                        {MONTH_LABELS[month]}
-                      </TextPS>
-                    )}
-                  </View>
-                );
-              })}
-            </View>
-
-            <View style={styles.row}>
-              {columns.map((column, week) => (
-                <View key={week} style={styles.column}>
-                  {column.map((date) => {
-                    const color = colorOf(date);
-                    if (!color) {
-                      return <View key={dayKey(date)} style={styles.cell} />;
-                    }
-                    return (
-                      <Pressable
-                        key={dayKey(date)}
-                        onPress={() => onDayPress(date)}
-                        hitSlop={2}
-                        accessibilityRole="button"
-                        accessibilityLabel={labelOf(date)}
-                        style={[styles.cell, color]}
-                      />
-                    );
-                  })}
-                </View>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        ref={scrollRef}
+        onContentSizeChange={() =>
+          scrollRef.current?.scrollToEnd({ animated: false })
+        } // Start on the newest week.
+      >
+        <View style={styles.row}>
+          {columns.map((column, week) => (
+            <View key={week} style={styles.column}>
+              {column.map((date) => (
+                <View
+                  key={dayKey(date)}
+                  accessible={colorOf(date) !== null}
+                  accessibilityLabel={labelOf(date)}
+                  style={[styles.cell, colorOf(date)]}
+                />
               ))}
             </View>
-          </View>
-        </ScrollView>
-      </View>
-
-      <View className="flex-row flex-wrap items-center gap-x-3 gap-y-2 mt-4">
-        <View accessibilityLiveRegion="polite">
-          <TextP>{selected ? labelOf(selected) : "Trykk på en dag"}</TextP>
-        </View>
-        <View style={styles.legend}>
-          <TextPS className="text-text-muted text-[11px] mr-1">Minus</TextPS>
-          {[...LEVEL_OPACITY].reverse().map((opacity) => (
-            <View
-              key={`red-${opacity}`}
-              style={[styles.cell, { backgroundColor: redColor, opacity }]}
-            />
           ))}
-          {LEVEL_OPACITY.map((opacity) => (
-            <View
-              key={`green-${opacity}`}
-              style={[styles.cell, { backgroundColor: greenColor, opacity }]}
-            />
-          ))}
-          <TextPS className="text-text-muted text-[11px] ml-1">Pluss</TextPS>
         </View>
-      </View>
+      </ScrollView>
     </View>
   );
 }
@@ -228,23 +139,6 @@ export function Heatmap({ days, weeks = 26 }: HeatmapProps) {
 const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
-  },
-  weekdays: {
-    marginTop: CELL_SIZE + CELL_GAP, // Room for the month labels.
-    marginRight: 6,
-    gap: CELL_GAP,
-  },
-  cellRow: {
-    height: CELL_SIZE,
-    justifyContent: "center",
-  },
-  monthCell: {
-    width: CELL_SIZE + CELL_GAP,
-    height: CELL_SIZE + CELL_GAP,
-  },
-  monthLabel: {
-    position: "absolute",
-    width: 40,
   },
   column: {
     gap: CELL_GAP,
@@ -254,11 +148,5 @@ const styles = StyleSheet.create({
     width: CELL_SIZE,
     height: CELL_SIZE,
     borderRadius: 4,
-  },
-  legend: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginLeft: "auto", // Keeps the legend on the right.
-    gap: 3,
   },
 });
