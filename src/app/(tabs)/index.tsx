@@ -1,8 +1,9 @@
 import { StatusbarNum, StatusbarPer } from "@/components/overviewComps";
 import StyledScrollView from "@/components/styledScrollview";
 import { useReload } from "@/hooks/useReload";
+import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { View } from "react-native";
+import { Button, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
 
@@ -33,6 +34,12 @@ export default function Home() {
             <StatusbarNum title="Kroner samlet" value={15000} total={20000} />
             <StatusbarPer title="Kroner samlet" value={5000} total={20000} />
           </View>
+          <Button
+            onPress={() => {
+              router.push("/screens/details");
+            }}
+            title="Hello BTN"
+          />
         </View>
       </StyledScrollView>
     </StyledSafeAreaView>
