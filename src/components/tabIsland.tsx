@@ -1,11 +1,8 @@
 import { PILL_HEIGHT, PILL_RADIUS, ScrubPills } from "@/components/scrubPills";
+import { paint } from "@/utils/paint";
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { StyleSheet, View } from "react-native";
 import { useCSSVariable } from "uniwind";
-
-function paint(value: string | number | undefined, fallback: string) {
-  return typeof value === "string" && value.length > 0 ? value : fallback;
-}
 
 const ISLAND_INSET = 5;
 const ISLAND_HEIGHT = PILL_HEIGHT + ISLAND_INSET * 2;

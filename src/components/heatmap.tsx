@@ -1,4 +1,5 @@
 import { TextP, TextPS } from "@/components/textSystem";
+import { paint } from "@/utils/paint";
 import * as Haptics from "expo-haptics";
 import { type ComponentRef, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
@@ -34,10 +35,6 @@ const MONTH_LABELS = [
   "des",
 ];
 
-function paint(value: string | number | undefined, fallback: string) {
-  return typeof value === "string" && value.length > 0 ? value : fallback;
-}
-
 function dayKey(date: Date) {
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 }
@@ -59,6 +56,10 @@ function levelOf(amount: number, maxAmount: number) {
   return 1;
 }
 
+function formatDay(date: Date) {
+  return date.toLocaleDateString("nb-NO", { day: "numeric", month: "long" });
+}
+
 function formatAmount(amount: number) {
   const sign = amount > 0 ? "+" : amount < 0 ? "−" : "";
   return `${sign}${Math.abs(amount).toLocaleString("nb-NO")} kr`;
@@ -68,7 +69,7 @@ export function Heatmap({ days, weeks = 26 }: HeatmapProps) {
   const [green, red, empty] = useCSSVariable([
     "--color-green",
     "--color-red",
-    "--color-background",
+    "--color-heatmap-empty",
   ]);
   const greenColor = paint(green, "#97d24a");
   const redColor = paint(red, "#d24a4a");
@@ -134,9 +135,13 @@ export function Heatmap({ days, weeks = 26 }: HeatmapProps) {
                 const month = column[0].getMonth();
                 const isNewMonth =
                   week === 0 || columns[week - 1][0].getMonth() !== month;
+                // Only label a month with room for its name, so labels never overlap.
+                const hasRoom = columns
+                  .slice(week + 1, week + 3)
+                  .every((next) => next[0].getMonth() === month);
                 return (
                   <View key={week} style={styles.monthCell}>
-                    {isNewMonth && (
+                    {isNewMonth && hasRoom && (
                       <TextPS
                         className="text-text-muted text-[11px]"
                         style={styles.monthLabel}
@@ -162,6 +167,8 @@ export function Heatmap({ days, weeks = 26 }: HeatmapProps) {
                         key={dayKey(date)}
                         onPress={() => onDayPress(date)}
                         hitSlop={2}
+                        accessibilityRole="button"
+                        accessibilityLabel={`${formatDay(date)}: ${formatAmount(amounts.get(dayKey(date)) ?? 0)}`}
                         style={[styles.cell, color]}
                       />
                     );
@@ -176,10 +183,11 @@ export function Heatmap({ days, weeks = 26 }: HeatmapProps) {
       <View className="flex-row items-center justify-between mt-4">
         <TextP>
           {selected
-            ? `${selected.date.toLocaleDateString("nb-NO", { day: "numeric", month: "long" })}: ${formatAmount(selected.amount)}`
+            ? `${formatDay(selected.date)}: ${formatAmount(selected.amount)}`
             : "Trykk på en dag"}
         </TextP>
         <View style={styles.legend}>
+          <TextPS className="text-text-muted text-[11px] mr-1">Minus</TextPS>
           {[...LEVEL_OPACITY].reverse().map((opacity) => (
             <View
               key={`red-${opacity}`}
@@ -192,6 +200,7 @@ export function Heatmap({ days, weeks = 26 }: HeatmapProps) {
               style={[styles.cell, { backgroundColor: greenColor, opacity }]}
             />
           ))}
+          <TextPS className="text-text-muted text-[11px] ml-1">Pluss</TextPS>
         </View>
       </View>
     </View>
@@ -230,6 +239,7 @@ const styles = StyleSheet.create({
   },
   legend: {
     flexDirection: "row",
+    alignItems: "center",
     gap: 3,
   },
 });
