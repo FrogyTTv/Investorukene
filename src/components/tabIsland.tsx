@@ -15,10 +15,10 @@ export function TabIsland({
 }: BottomTabBarProps) {
   const routes = state.routes;
   const [surface, pill, text, textOnPill] = useCSSVariable([
-    "--color-nav",
+    "--color-brand", // Blue tab bar from the home design.
     "--color-nav-pill",
     "--color-nav-text",
-    "--color-nav-text-active",
+    "--color-brand",
   ]);
 
   const items = routes.map((route) => {

@@ -1,5 +1,5 @@
 import { TextP } from "@/components/textSystem";
-import { View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 type ProgressRowProps = {
   label: string;
@@ -16,9 +16,18 @@ export const ProgressRow = ({ label, value, progress }: ProgressRowProps) => {
         <TextP>{label}</TextP>
         <TextP>{value}</TextP>
       </View>
-      <View className="h-[10px] rounded-full bg-track overflow-hidden">
+      <View style={styles.track}>
         <View className="h-full rounded-full bg-brand" style={{ width }} />
       </View>
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  track: {
+    height: 10,
+    borderRadius: 999,
+    backgroundColor: "#d4d4d8", // Grey track from the home design.
+    overflow: "hidden",
+  },
+});

@@ -52,7 +52,7 @@ export function Heatmap({ days, weeks = 26 }: HeatmapProps) {
   const [green, red, empty] = useCSSVariable([
     "--color-green",
     "--color-red",
-    "--color-heatmap-empty",
+    "--color-surface",
   ]);
   const greenColor = paint(green, "#97d24a");
   const redColor = paint(red, "#d24a4a");
