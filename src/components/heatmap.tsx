@@ -10,13 +10,18 @@ export type HeatmapDay = {
 
 type HeatmapProps = {
   days: HeatmapDay[];
-  weeks?: number;
+  columns?: number; // Width: how many columns.
+  rows?: number; // Height: 7 = one week per column, Monday on top.
+  cellSize?: number;
+  gap?: number;
+  radius?: number;
+  plusColor?: string; // Default: --color-green.
+  minusColor?: string; // Default: --color-red.
+  emptyColor?: string; // Default: --color-surface.
+  shades?: number[]; // Opacity per step, weakest first.
 };
 
-const CELL_SIZE = 14;
-const CELL_GAP = 4;
-
-const LEVEL_OPACITY = [0.35, 0.65, 1]; // Weak, medium and strong shade.
+const DEFAULT_SHADES = [0.35, 0.65, 1]; // Weak, medium and strong shade.
 
 function dayKey(date: Date) {
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
@@ -30,13 +35,11 @@ function startOfWeek(date: Date) {
   return start;
 }
 
-// Splits the amount into 3 shades, compared to the biggest day.
-function levelOf(amount: number, maxAmount: number) {
+// Splits the amount into steps (1 to steps), compared to the biggest day.
+function levelOf(amount: number, maxAmount: number, steps: number) {
   if (amount === 0 || maxAmount === 0) return 0;
   const share = Math.abs(amount) / maxAmount;
-  if (share > 2 / 3) return 3;
-  if (share > 1 / 3) return 2;
-  return 1;
+  return Math.max(1, Math.ceil(share * steps));
 }
 
 function formatDay(date: Date) {
@@ -48,15 +51,26 @@ function formatAmount(amount: number) {
   return `${sign}${Math.abs(amount).toLocaleString("nb-NO")} kr`;
 }
 
-export function Heatmap({ days, weeks = 26 }: HeatmapProps) {
+export function Heatmap({
+  days,
+  columns: columnCount = 26,
+  rows = 7,
+  cellSize = 14,
+  gap = 4,
+  radius = 4,
+  plusColor,
+  minusColor,
+  emptyColor: emptyProp,
+  shades = DEFAULT_SHADES,
+}: HeatmapProps) {
   const [green, red, empty] = useCSSVariable([
     "--color-green",
     "--color-red",
     "--color-surface",
   ]);
-  const greenColor = paint(green, "#97d24a");
-  const redColor = paint(red, "#d24a4a");
-  const emptyColor = paint(empty, "#eef1f4");
+  const greenColor = plusColor ?? paint(green, "#97d24a");
+  const redColor = minusColor ?? paint(red, "#d24a4a");
+  const emptyColor = emptyProp ?? paint(empty, "#eef1f4");
 
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
@@ -74,14 +88,20 @@ export function Heatmap({ days, weeks = 26 }: HeatmapProps) {
     `${formatDay(date)}: ${formatAmount(amountOf(date))}`;
 
   const today = new Date();
-  const firstDay = startOfWeek(today);
-  firstDay.setDate(firstDay.getDate() - (weeks - 1) * 7);
+  // With 7 rows each column is a week (Monday on top). Otherwise the
+  // last cell is today.
+  const firstDay =
+    rows === 7
+      ? startOfWeek(today)
+      : new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  firstDay.setDate(
+    firstDay.getDate() - (columnCount * rows - (rows === 7 ? 7 : 1)),
+  );
 
-  // One column per week, Monday at the top.
-  const columns = Array.from({ length: weeks }, (_, week) =>
-    Array.from({ length: 7 }, (_, weekday) => {
+  const columns = Array.from({ length: columnCount }, (_, column) =>
+    Array.from({ length: rows }, (_, row) => {
       const date = new Date(firstDay);
-      date.setDate(firstDay.getDate() + week * 7 + weekday);
+      date.setDate(firstDay.getDate() + column * rows + row);
       return date;
     }),
   );
@@ -99,11 +119,11 @@ export function Heatmap({ days, weeks = 26 }: HeatmapProps) {
   const colorOf = (date: Date) => {
     if (date > today) return null;
     const amount = amountOf(date);
-    const level = levelOf(amount, maxAmount);
+    const level = levelOf(amount, maxAmount, shades.length);
     if (level === 0) return { backgroundColor: emptyColor };
     return {
       backgroundColor: amount > 0 ? greenColor : redColor,
-      opacity: LEVEL_OPACITY[level - 1],
+      opacity: shades[level - 1],
     };
   };
 
@@ -118,14 +138,17 @@ export function Heatmap({ days, weeks = 26 }: HeatmapProps) {
         } // Start on the newest week.
       >
         <View style={styles.row}>
-          {columns.map((column, week) => (
-            <View key={week} style={styles.column}>
+          {columns.map((column, index) => (
+            <View key={index} style={{ gap, marginRight: gap }}>
               {column.map((date) => (
                 <View
                   key={dayKey(date)}
                   accessible={colorOf(date) !== null}
                   accessibilityLabel={labelOf(date)}
-                  style={[styles.cell, colorOf(date)]}
+                  style={[
+                    { width: cellSize, height: cellSize, borderRadius: radius },
+                    colorOf(date),
+                  ]}
                 />
               ))}
             </View>
@@ -139,14 +162,5 @@ export function Heatmap({ days, weeks = 26 }: HeatmapProps) {
 const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
-  },
-  column: {
-    gap: CELL_GAP,
-    marginRight: CELL_GAP,
-  },
-  cell: {
-    width: CELL_SIZE,
-    height: CELL_SIZE,
-    borderRadius: 4,
   },
 });
