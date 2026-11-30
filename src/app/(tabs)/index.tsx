@@ -1,4 +1,4 @@
-import { StatusbarNum, StatusbarPer } from "@/components/overviewComps";
+import { ProgressbarNum, ProgressbarPer } from "@/components/overviewComps";
 import StyledScrollView from "@/components/styledScrollview";
 import { useReload } from "@/hooks/useReload";
 import { router } from "expo-router";
@@ -31,8 +31,8 @@ export default function Home() {
         <View className="pt-[10px] pb-[17px] bg-background">
           {/* <TextH2>Hjem</TextH2> */}
           <View className="gap-2">
-            <StatusbarNum title="Kroner samlet" value={15000} total={20000} />
-            <StatusbarPer title="Kroner samlet" value={5000} total={20000} />
+            <ProgressbarNum title="Kroner samlet" value={15000} total={20000} />
+            <ProgressbarPer title="Kroner samlet" value={5000} total={20000} />
           </View>
           <Button
             onPress={() => {

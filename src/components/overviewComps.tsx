@@ -1,7 +1,7 @@
 import { View } from "react-native";
 import { TextP } from "./textSystem";
 
-interface StatusbarType {
+interface ProgressbarType {
   title: string;
   total: number;
   value: number;
@@ -18,7 +18,7 @@ const PercentageDisplay = ({ percentage }: any) => {
   );
 };
 
-export const StatusbarNum = ({ title, total, value }: StatusbarType) => {
+export const ProgressbarNum = ({ title, total, value }: ProgressbarType) => {
   const percentage = total > 0 ? (value / total) * 100 : 0;
   return (
     <View className="gap-2">
@@ -34,7 +34,7 @@ export const StatusbarNum = ({ title, total, value }: StatusbarType) => {
     </View>
   );
 };
-export const StatusbarPer = ({ title, total, value }: StatusbarType) => {
+export const ProgressbarPer = ({ title, total, value }: ProgressbarType) => {
   const percentage = total > 0 ? (value / total) * 100 : 0;
   return (
     <View className="gap-2">
