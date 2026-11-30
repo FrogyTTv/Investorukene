@@ -12,7 +12,7 @@ const PercentageDisplay = ({ percentage }: any) => {
     <View className="bg-surface-raised rounded-full overflow-hidden">
       <View
         style={{ width: `${percentage.toPrecision(3)}%` }}
-        className={`bg-brand rounded-full h-[20px]`}
+        className={`bg-brand rounded-full h-[15px]`}
       />
     </View>
   );
