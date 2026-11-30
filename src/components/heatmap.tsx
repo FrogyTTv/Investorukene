@@ -1,7 +1,7 @@
 import { TextP, TextPS } from "@/components/textSystem";
 import { paint } from "@/utils/paint";
 import * as Haptics from "expo-haptics";
-import { type ComponentRef, useRef, useState } from "react";
+import { type ComponentRef, useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useCSSVariable } from "uniwind";
 
@@ -15,8 +15,8 @@ type HeatmapProps = {
   weeks?: number;
 };
 
-export const CELL_SIZE = 14;
-export const CELL_GAP = 4;
+const CELL_SIZE = 14;
+const CELL_GAP = 4;
 
 const LEVEL_OPACITY = [0.35, 0.65, 1]; // Weak, medium and strong shade.
 const WEEKDAY_LABELS = ["Man", "", "Ons", "", "Fre", "", ""];
@@ -78,8 +78,14 @@ export function Heatmap({ days, weeks = 26 }: HeatmapProps) {
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [selected, setSelected] = useState<HeatmapDay | null>(null);
 
-  const amounts = new Map(days.map((day) => [dayKey(day.date), day.amount]));
-  const maxAmount = Math.max(0, ...days.map((day) => Math.abs(day.amount)));
+  const amounts = useMemo(
+    () => new Map(days.map((day) => [dayKey(day.date), day.amount])),
+    [days],
+  );
+  const maxAmount = useMemo(
+    () => Math.max(0, ...days.map((day) => Math.abs(day.amount))),
+    [days],
+  );
 
   const today = new Date();
   const firstDay = startOfWeek(today);
@@ -180,12 +186,14 @@ export function Heatmap({ days, weeks = 26 }: HeatmapProps) {
         </ScrollView>
       </View>
 
-      <View className="flex-row items-center justify-between mt-4">
-        <TextP>
-          {selected
-            ? `${formatDay(selected.date)}: ${formatAmount(selected.amount)}`
-            : "Trykk på en dag"}
-        </TextP>
+      <View className="flex-row flex-wrap items-center justify-between gap-y-2 mt-4">
+        <View accessibilityLiveRegion="polite">
+          <TextP>
+            {selected
+              ? `${formatDay(selected.date)}: ${formatAmount(selected.amount)}`
+              : "Trykk på en dag"}
+          </TextP>
+        </View>
         <View style={styles.legend}>
           <TextPS className="text-text-muted text-[11px] mr-1">Minus</TextPS>
           {[...LEVEL_OPACITY].reverse().map((opacity) => (
