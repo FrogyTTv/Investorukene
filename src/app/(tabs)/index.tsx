@@ -27,9 +27,8 @@ export default function Home() {
       edges={["top", "left", "right"]}
       className="flex-1 bg-background"
     >
-      <StyledScrollView stickyHeader={true}>
+      <StyledScrollView stickyHeader={false}>
         <View className="pt-[10px] pb-[17px] bg-background">
-          {/* <TextH2>Hjem</TextH2> */}
           <View className="gap-2">
             <ProgressbarNum title="Kroner samlet" value={15000} total={20000} />
             <ProgressbarPer title="Kroner samlet" value={5000} total={20000} />
