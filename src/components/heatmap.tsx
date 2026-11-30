@@ -200,7 +200,7 @@ export function Heatmap({ days, weeks = 26 }: HeatmapProps) {
         </ScrollView>
       </View>
 
-      <View className="flex-row flex-wrap items-center gap-y-2 mt-4">
+      <View className="flex-row flex-wrap items-center gap-x-3 gap-y-2 mt-4">
         <View accessibilityLiveRegion="polite">
           <TextP>{selected ? labelOf(selected) : "Trykk på en dag"}</TextP>
         </View>
@@ -258,6 +258,7 @@ const styles = StyleSheet.create({
   legend: {
     flexDirection: "row",
     alignItems: "center",
+    marginLeft: "auto", // Keeps the legend on the right.
     gap: 3,
   },
 });
