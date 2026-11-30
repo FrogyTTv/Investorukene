@@ -76,16 +76,20 @@ export function Heatmap({ days, weeks = 26 }: HeatmapProps) {
   const emptyColor = paint(empty, "#ffffff");
 
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  const [selected, setSelected] = useState<HeatmapDay | null>(null);
+  const [selected, setSelected] = useState<Date | null>(null);
 
-  const amounts = useMemo(
-    () => new Map(days.map((day) => [dayKey(day.date), day.amount])),
-    [days],
-  );
-  const maxAmount = useMemo(
-    () => Math.max(0, ...days.map((day) => Math.abs(day.amount))),
-    [days],
-  );
+  // Adds up all entries on the same day.
+  const amounts = useMemo(() => {
+    const totals = new Map<string, number>();
+    for (const day of days) {
+      const key = dayKey(day.date);
+      totals.set(key, (totals.get(key) ?? 0) + day.amount);
+    }
+    return totals;
+  }, [days]);
+  const amountOf = (date: Date) => amounts.get(dayKey(date)) ?? 0;
+  const labelOf = (date: Date) =>
+    `${formatDay(date)}: ${formatAmount(amountOf(date))}`;
 
   const today = new Date();
   const firstDay = startOfWeek(today);
@@ -100,9 +104,19 @@ export function Heatmap({ days, weeks = 26 }: HeatmapProps) {
     }),
   );
 
+  // Biggest day in the visible weeks, so old days don't change the shades.
+  let maxAmount = 0;
+  for (const column of columns) {
+    for (const date of column) {
+      if (date <= today) {
+        maxAmount = Math.max(maxAmount, Math.abs(amountOf(date)));
+      }
+    }
+  }
+
   const colorOf = (date: Date) => {
     if (date > today) return null;
-    const amount = amounts.get(dayKey(date)) ?? 0;
+    const amount = amountOf(date);
     const level = levelOf(amount, maxAmount);
     if (level === 0) return { backgroundColor: emptyColor };
     return {
@@ -113,7 +127,7 @@ export function Heatmap({ days, weeks = 26 }: HeatmapProps) {
 
   const onDayPress = (date: Date) => {
     Haptics.selectionAsync();
-    setSelected({ date, amount: amounts.get(dayKey(date)) ?? 0 });
+    setSelected(date);
   };
 
   return (
@@ -141,7 +155,7 @@ export function Heatmap({ days, weeks = 26 }: HeatmapProps) {
                 const month = column[0].getMonth();
                 const isNewMonth =
                   week === 0 || columns[week - 1][0].getMonth() !== month;
-                // Only label a month with room for its name, so labels never overlap.
+                // Label a month only if it has room, so labels never overlap.
                 const hasRoom = columns
                   .slice(week + 1, week + 3)
                   .every((next) => next[0].getMonth() === month);
@@ -174,7 +188,7 @@ export function Heatmap({ days, weeks = 26 }: HeatmapProps) {
                         onPress={() => onDayPress(date)}
                         hitSlop={2}
                         accessibilityRole="button"
-                        accessibilityLabel={`${formatDay(date)}: ${formatAmount(amounts.get(dayKey(date)) ?? 0)}`}
+                        accessibilityLabel={labelOf(date)}
                         style={[styles.cell, color]}
                       />
                     );
@@ -186,13 +200,9 @@ export function Heatmap({ days, weeks = 26 }: HeatmapProps) {
         </ScrollView>
       </View>
 
-      <View className="flex-row flex-wrap items-center justify-between gap-y-2 mt-4">
+      <View className="flex-row flex-wrap items-center gap-y-2 mt-4">
         <View accessibilityLiveRegion="polite">
-          <TextP>
-            {selected
-              ? `${formatDay(selected.date)}: ${formatAmount(selected.amount)}`
-              : "Trykk på en dag"}
-          </TextP>
+          <TextP>{selected ? labelOf(selected) : "Trykk på en dag"}</TextP>
         </View>
         <View style={styles.legend}>
           <TextPS className="text-text-muted text-[11px] mr-1">Minus</TextPS>
