@@ -1,5 +1,5 @@
+import { StatusbarNum, StatusbarPer } from "@/components/overviewComps";
 import StyledScrollView from "@/components/styledScrollview";
-import { TextH2 } from "@/components/textSystem";
 import { useReload } from "@/hooks/useReload";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
@@ -28,7 +28,11 @@ export default function Home() {
     >
       <StyledScrollView stickyHeader={true}>
         <View className="pt-[10px] pb-[17px] bg-background">
-          <TextH2>Hjem</TextH2>
+          {/* <TextH2>Hjem</TextH2> */}
+          <View className="gap-2">
+            <StatusbarNum title="Kroner samlet" value={15000} total={20000} />
+            <StatusbarPer title="Kroner samlet" value={5000} total={20000} />
+          </View>
         </View>
       </StyledScrollView>
     </StyledSafeAreaView>
