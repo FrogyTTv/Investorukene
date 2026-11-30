@@ -10,18 +10,31 @@ export type HeatmapDay = {
 
 type HeatmapProps = {
   days: HeatmapDay[];
-  columns?: number; // Width: how many columns.
-  rows?: number; // Height: 7 = one week per column, Monday on top.
+  // Optional overrides. See HEATMAP_SETTINGS for what each one does.
+  columns?: number;
+  rows?: number;
   cellSize?: number;
   gap?: number;
   radius?: number;
-  plusColor?: string; // Default: --color-green.
-  minusColor?: string; // Default: --color-red.
-  emptyColor?: string; // Default: --color-surface.
-  shades?: number[]; // Opacity per step, weakest first.
+  plusColor?: string;
+  minusColor?: string;
+  emptyColor?: string;
+  shades?: number[];
 };
 
-const DEFAULT_SHADES = [0.35, 0.65, 1]; // Weak, medium and strong shade.
+// Heatmap settings. Change the look of the heatmap here.
+// A prop on <Heatmap /> overrides the value for that one heatmap.
+export const HEATMAP_SETTINGS = {
+  columns: 26, // Width: how many columns.
+  rows: 7, // Height: 7 = one week per column, Monday on top.
+  cellSize: 14, // Size of one day, in px.
+  gap: 4, // Space between days, in px.
+  radius: 4, // Corner roundness of one day, in px.
+  plusColor: undefined as string | undefined, // undefined = --color-green
+  minusColor: undefined as string | undefined, // undefined = --color-red
+  emptyColor: undefined as string | undefined, // undefined = --color-surface
+  shades: [0.35, 0.65, 1], // Opacity per step, weakest first.
+};
 
 function dayKey(date: Date) {
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
@@ -53,15 +66,15 @@ function formatAmount(amount: number) {
 
 export function Heatmap({
   days,
-  columns: columnCount = 26,
-  rows = 7,
-  cellSize = 14,
-  gap = 4,
-  radius = 4,
-  plusColor,
-  minusColor,
-  emptyColor: emptyProp,
-  shades = DEFAULT_SHADES,
+  columns: columnCount = HEATMAP_SETTINGS.columns,
+  rows = HEATMAP_SETTINGS.rows,
+  cellSize = HEATMAP_SETTINGS.cellSize,
+  gap = HEATMAP_SETTINGS.gap,
+  radius = HEATMAP_SETTINGS.radius,
+  plusColor = HEATMAP_SETTINGS.plusColor,
+  minusColor = HEATMAP_SETTINGS.minusColor,
+  emptyColor: emptyProp = HEATMAP_SETTINGS.emptyColor,
+  shades = HEATMAP_SETTINGS.shades,
 }: HeatmapProps) {
   const [green, red, empty] = useCSSVariable([
     "--color-green",
