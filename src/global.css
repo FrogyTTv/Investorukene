@@ -1,9 +1,29 @@
-:root {
-  --font-display:
-    Spline Sans, Inter, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji,
-    Segoe UI Symbol, Noto Color Emoji;
-  --font-mono:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
-  --font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
-  --font-serif: Georgia, 'Times New Roman', serif;
+@import "tailwindcss";
+@import "uniwind";
+
+/* Single color palette. `static` keeps every variable available to useCSSVariable,
+   even ones that are never used in a className (e.g. the nav colors). */
+@theme static {
+  --color-background: #ffffff;
+  --color-surface: #eef1f4;
+  --color-surface-light: #1a261a;
+  --color-surface-raised: #eef0f4;
+
+  --color-nav: #1c1d21;
+  --color-nav-pill: #ffffff;
+  --color-nav-text: #ffffff;
+  --color-nav-text-active: #191923;
+
+  --color-brand: #1a261a;
+  --color-brand-wash: #e6f0da;
+  --color-brand-text: #1a261a;
+  --color-red: #ea603f;
+  --color-green: #ea603f;
+
+  --color-text: #191923;
+  --color-text-muted: #5a6752;
+  --color-text-inverse: #e6f0da;
+
+  --color-border: #d3e0c4;
+  --color-border-strong: #1a261a;
 }

@@ -1,18 +1,55 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { ReloadProvider } from "@/hooks/useReload";
+import "../global.css";
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { DefaultTheme, Stack, ThemeProvider, type Theme } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { SafeAreaListener } from "react-native-safe-area-context";
+import { Uniwind } from "uniwind";
 
-SplashScreen.preventAutoHideAsync();
+const navigationTheme: Theme = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    background: "#fbfef9",
+    card: "#fbfef9",
+    text: "#191923",
+    border: "#d3e0c4",
+    primary: "#1a261a",
+  },
+};
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+const { background: backgroundColor, text: textColor } = navigationTheme.colors;
+
+export default function RootLayout() {
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <ReloadProvider>
+      <GestureHandlerRootView style={{ flex: 1, backgroundColor }}>
+        <StatusBar style="dark" />
+        <SafeAreaListener
+          onChange={({ insets }) => {
+            Uniwind.updateInsets(insets);
+          }}
+        >
+          <ThemeProvider value={navigationTheme}>
+            <Stack
+              screenOptions={{
+                headerStyle: { backgroundColor },
+                headerTintColor: textColor,
+                headerTitleStyle: { color: textColor },
+                headerShadowVisible: false,
+                contentStyle: { backgroundColor },
+              }}
+            >
+              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen
+                name="screens/details"
+                options={{ title: "Detaljer", headerBackTitle: "Tilbake" }}
+              />
+            </Stack>
+          </ThemeProvider>
+        </SafeAreaListener>
+      </GestureHandlerRootView>
+    </ReloadProvider>
   );
 }
