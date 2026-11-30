@@ -28,10 +28,10 @@ export function TabIsland({
       : (options.title ?? route.name);
   });
 
-  const trackColor = paint(surface, "#E6F0DA");
-  const pillColor = paint(pill, "#1A261A");
-  const textColor = paint(text, "#191923");
-  const activeTextColor = paint(textOnPill, "#E6F0DA");
+  const trackColor = paint(surface, "#2d4feb");
+  const pillColor = paint(pill, "#ffffff");
+  const textColor = paint(text, "#ffffff");
+  const activeTextColor = paint(textOnPill, "#2d4feb");
 
   const goToIndex = (index: number) => {
     const route = routes[index];

@@ -73,7 +73,7 @@ export function Heatmap({ days, weeks = 26 }: HeatmapProps) {
   ]);
   const greenColor = paint(green, "#97d24a");
   const redColor = paint(red, "#d24a4a");
-  const emptyColor = paint(empty, "#ffffff");
+  const emptyColor = paint(empty, "#eef1f4");
 
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [selected, setSelected] = useState<Date | null>(null);
@@ -131,7 +131,7 @@ export function Heatmap({ days, weeks = 26 }: HeatmapProps) {
   };
 
   return (
-    <View className="bg-surface py-6 px-5 rounded-[27px]">
+    <View className="bg-background py-6 px-5 rounded-[27px]">
       <View style={styles.row}>
         <View style={styles.weekdays}>
           {WEEKDAY_LABELS.map((label, index) => (

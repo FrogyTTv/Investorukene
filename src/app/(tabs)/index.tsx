@@ -1,6 +1,8 @@
-import StyledScrollView from "@/components/styledScrollview";
+import { ActionButton } from "@/components/actionButton";
 import { Heatmap, type HeatmapDay } from "@/components/heatmap";
-import { TextH2, TextH3 } from "@/components/textSystem";
+import { ProgressRow } from "@/components/progressRow";
+import { StatCard } from "@/components/statCard";
+import StyledScrollView from "@/components/styledScrollview";
 import { useReload } from "@/hooks/useReload";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
@@ -41,12 +43,36 @@ export default function Home() {
       edges={["top", "left", "right"]}
       className="flex-1 bg-background"
     >
-      <StyledScrollView stickyHeader={true}>
-        <View className="pt-[10px] pb-[17px] bg-background">
-          <TextH2>Hjem</TextH2>
+      <StyledScrollView>
+        {/* Lavender band behind the heatmap, edge to edge. */}
+        <View className="-mx-6 px-4 pt-10 pb-6 bg-brand-wash rounded-b-[27px]">
+          <Heatmap days={days} />
         </View>
-        <TextH3 className="mb-3">Pengekartet</TextH3>
-        <Heatmap days={days} />
+
+        <View className="flex-row justify-center gap-8 mt-8">
+          <ActionButton icon="+" label="Legg til" />
+          <ActionButton icon="◐" label="Budsjett" />
+          <ActionButton icon="⇅" label="Aktivitet" />
+        </View>
+
+        {/* Sample numbers until real data exists. */}
+        <View className="gap-5 mt-8">
+          <ProgressRow
+            label="Kroner samlet"
+            value="15 000 / 20 000"
+            progress={15000 / 20000}
+          />
+          <ProgressRow
+            label="Dager til lønning"
+            value="12 dager igjen"
+            progress={0.5}
+          />
+        </View>
+
+        <View className="flex-row gap-3 mt-8">
+          <StatCard title="Saldo" value="300kr" />
+          <StatCard title="Spart i August" value="467kr" />
+        </View>
       </StyledScrollView>
     </StyledSafeAreaView>
   );
