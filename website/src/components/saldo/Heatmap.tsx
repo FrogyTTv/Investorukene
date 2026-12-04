@@ -76,7 +76,7 @@ export function Heatmap() {
   }, [year]);
 
   const yearBtn =
-    'flex size-10 cursor-pointer items-center justify-center rounded-[9px] border-0 bg-transparent transition duration-150 ease-out hover:scale-110 hover:bg-[#D6E1FC] hover:text-[#2D4FEB] active:scale-90 disabled:scale-100 disabled:cursor-default disabled:bg-transparent disabled:text-inherit disabled:opacity-30';
+    'flex size-10 cursor-pointer items-center justify-center rounded-[9px] border-0 bg-transparent transition-transform duration-100 ease-out hover:scale-110 active:scale-90 disabled:scale-100 disabled:cursor-default disabled:bg-transparent disabled:text-inherit disabled:opacity-30';
 
   return (
     <Card id="pengekartet">

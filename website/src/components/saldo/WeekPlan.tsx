@@ -13,7 +13,7 @@ export function WeekPlan() {
           return (
             <li
               key={day}
-              className={'flex items-center gap-3 rounded-[10px] px-2.5 py-1.5 transition duration-100 ease-out hover:translate-x-1 ' + (today ? 'bg-[#EEF3FF] outline-[1.5px] outline-[#2D4FEB] outline-solid' : 'hover:bg-[#F6F8FB]')}
+              className={'flex items-center gap-3 rounded-[10px] px-2.5 py-1.5 ' + (today ? 'bg-[#EEF3FF] outline-[1.5px] outline-[#2D4FEB] outline-solid' : 'hover:bg-[#F6F8FB]')}
             >
               <span className="flex w-9 items-center gap-1 text-sm font-semibold">
                 {day}

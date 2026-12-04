@@ -42,10 +42,10 @@ export function MoneyLog() {
           <span role="columnheader" className="px-4 py-3 text-right sm:px-6">Beløp</span>
         </div>
         {rows.map((r, i) => (
-          <div role="row" key={i} className={`${cols} group border-t border-[#EEF1F4] transition-colors duration-100 hover:bg-[#F6F8FB]`}>
+          <div role="row" key={i} className={`${cols} border-t border-[#EEF1F4] hover:bg-[#F6F8FB]`}>
             <span role="cell" className="flex items-center gap-3 px-4 py-3.5 sm:px-6">
               <span
-                className={`flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold text-[#1C1D21] transition duration-100 ease-out group-hover:-rotate-6 group-hover:scale-110 ${r.amount > 0 ? 'bg-[#97D24A]' : 'bg-[#D6E1FC] group-hover:bg-[#2D4FEB] group-hover:text-white'}`}
+                className={`flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold text-[#1C1D21] ${r.amount > 0 ? 'bg-[#97D24A]' : 'bg-[#D6E1FC]'}`}
               >
                 {r.name[0]}
               </span>

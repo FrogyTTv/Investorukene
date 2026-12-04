@@ -7,10 +7,10 @@ export function TopBar({ onAdd }: { onAdd: () => void }) {
     <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E6E9EE] px-4 py-3.5 lg:px-9 lg:py-5">
       <motion.button
         type="button"
-        whileHover="hover"
-        variants={{ hover: { scale: 1.04 } }}
+        whileHover={{ scale: 1.04 }}
         whileTap={{ scale: 0.97 }}
-        className="flex min-h-12 cursor-pointer items-center gap-3 rounded-full border border-[#E1E5EB] bg-white py-1.5 pr-[18px] pl-1.5 text-[15px] font-semibold text-[#191923] transition-[border-color] hover:border-[#2D4FEB]"
+        transition={{ duration: 0.12, ease: 'easeOut' }}
+        className="flex min-h-12 cursor-pointer items-center gap-3 rounded-full border border-[#E1E5EB] bg-white py-1.5 pr-[18px] pl-1.5 text-[15px] font-semibold text-[#191923]"
       >
         <span className="relative flex size-9 items-center justify-center">
           <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90" aria-hidden>
@@ -20,7 +20,7 @@ export function TopBar({ onAdd }: { onAdd: () => void }) {
           <span className="relative text-[10px] font-bold text-[#2D4FEB]">60%</span>
         </span>
         Kom i gang – 3 av 5 steg
-        <motion.span variants={{ hover: { y: 2 } }} className="flex"><ChevronDown size={16} aria-hidden /></motion.span>
+        <ChevronDown size={16} aria-hidden />
       </motion.button>
 
       <div className="flex w-full items-center gap-3 sm:w-auto">

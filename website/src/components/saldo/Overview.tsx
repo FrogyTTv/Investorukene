@@ -17,7 +17,7 @@ export function Overview() {
           <a
             key={label}
             href={href}
-            className="group flex items-center gap-3.5 rounded-[14px] bg-[#F6F8FB] px-3.5 py-3 text-inherit no-underline transition-colors duration-100 hover:bg-[#EEF1F4] active:bg-[#E6EAF0] focus-visible:outline-2 focus-visible:outline-[#2D4FEB]"
+            className="flex items-center gap-3.5 rounded-[14px] bg-[#F6F8FB] px-3.5 py-3 text-inherit no-underline hover:bg-[#EEF1F4] active:bg-[#E6EAF0] focus-visible:outline-2 focus-visible:outline-[#2D4FEB]"
           >
             <span className={`flex size-[42px] shrink-0 items-center justify-center rounded-full ${bg} ${fg}`}>
               <Icon size={20} aria-hidden />
@@ -26,7 +26,7 @@ export function Overview() {
               <span className="block text-[21px] font-bold tabular-nums">{value}</span>
               <span className="text-[13px] text-[#5A6752]">{label}</span>
             </span>
-            <ChevronRight size={18} aria-hidden className="text-[#5A6752] transition duration-100 ease-out group-hover:translate-x-0.5 group-hover:text-[#2D4FEB]" />
+            <ChevronRight size={18} aria-hidden className="text-[#5A6752]" />
           </a>
         ))}
       </div>

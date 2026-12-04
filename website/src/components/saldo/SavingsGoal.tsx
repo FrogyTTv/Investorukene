@@ -26,7 +26,7 @@ export function SavingsGoal() {
       </div>
       <div className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(130px,1fr))] gap-4">
         {facts.map(([k, v]) => (
-          <div key={k} className="-m-2 rounded-xl p-2 transition-colors duration-100 hover:bg-[#F6F8FB]">
+          <div key={k} className="-m-2 rounded-xl p-2 hover:bg-[#F6F8FB]">
             <div className="text-[13px] text-[#5A6752]">{k}</div>
             <div className="text-[21px] font-bold">{v}</div>
           </div>

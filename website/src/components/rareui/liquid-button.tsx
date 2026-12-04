@@ -145,7 +145,7 @@ export default function LiquidButton({
         )}
         whileHover={{ scale: 1.05 }} // Saldo: a bit bigger on hover (Rare UI: 1.025)
         whileTap={{ scale: 0.96 }}
-        transition={{ type: 'spring', stiffness: 450, damping: 22 }}
+        transition={flat ? { duration: 0.12, ease: 'easeOut' } : { type: 'spring', stiffness: 450, damping: 22 }}
         {...props}
       >
         {/* Liquid Body Layer (Processed through SVG Gooey Filter) */}
@@ -156,7 +156,7 @@ export default function LiquidButton({
           {/* Main Solid Button Base with 3D liquid volume */}
           <div
             className={cn(
-              'relative z-10 flex min-h-[46px] min-w-[144px] items-center justify-center rounded-lg px-7 py-2.5 transition-colors duration-200 overflow-hidden',
+              'relative z-10 flex min-h-[46px] min-w-[144px] items-center justify-center rounded-lg px-7 py-2.5 overflow-hidden',
               !flat && 'shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.7),inset_0_-2px_4px_rgba(0,0,0,0.12),0_4px_12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.85),inset_0_-2px_5px_rgba(0,0,0,0.25),0_6px_18px_rgba(0,0,0,0.5)]',
               backgroundColor
             )}
@@ -172,6 +172,8 @@ export default function LiquidButton({
             )}
           </div>
 
+          {/* Saldo: flat = scale is the only hover effect, no droplets */}
+          {!flat && (<>
           {/* Curated Snappy Liquid Droplets */}
           <LiquidDrop
             left="16%"
@@ -216,6 +218,7 @@ export default function LiquidButton({
             backgroundColor={backgroundColor}
             activeState={activeState}
           />
+          </>)}
         </div>
 
         {/* Crisp Unfiltered Foreground Content (Centered over button, never blurred by SVG filter) */}

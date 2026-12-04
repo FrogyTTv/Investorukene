@@ -13,9 +13,7 @@ const items = [
   { id: 'profil', label: 'Profil', Icon: User },
 ];
 
-// Same spring as the Rare UI AnimatedTabs pill
-// Hover pill: fast. Selected pill: the slower, smooth Rare UI spring when you click.
-const spring = { type: 'spring', stiffness: 900, damping: 50, mass: 0.5 } as const;
+// One hover effect per item: an instant grey pill. Only the selected pill slides (Rare UI spring).
 const selectSpring = { type: 'spring', stiffness: 320, damping: 32, mass: 0.9 } as const;
 
 export function Sidebar({ active, onSelect }: { active: string; onSelect: (id: string) => void }) {
@@ -26,21 +24,18 @@ export function Sidebar({ active, onSelect }: { active: string; onSelect: (id: s
       aria-label="Hovedmeny"
       className="flex w-full flex-col gap-3 bg-[#1C1D21] px-4 py-3.5 text-white lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:h-dvh lg:w-[264px] lg:overflow-y-auto lg:gap-7 lg:px-[18px] lg:py-6"
     >
-      <motion.a
+      <a
         href="#hjem"
         onClick={() => onSelect('hjem')}
         className="flex items-center gap-3 text-white no-underline lg:border-b lg:border-[#2E3036] lg:px-1.5 lg:pb-5"
-        whileHover="hover"
       >
-        <motion.div
+        <div
           className="flex size-10 items-center justify-center rounded-[11px] bg-[#2D4FEB] text-[21px] font-extrabold"
-          variants={{ hover: { rotate: -8, scale: 1.08 } }}
-          transition={{ type: 'spring', stiffness: 900, damping: 45, mass: 0.5 }}
         >
           S
-        </motion.div>
+        </div>
         <span className="text-[22px] font-bold tracking-tight">Saldo.</span>
-      </motion.a>
+      </a>
 
       <ul className="m-0 flex list-none gap-1 overflow-x-auto p-0 [scrollbar-width:none] lg:flex-col lg:overflow-visible" onMouseLeave={() => setHovered(null)}>
         {items.map(({ id, label, Icon }) => {
@@ -52,15 +47,13 @@ export function Sidebar({ active, onSelect }: { active: string; onSelect: (id: s
                 onClick={() => onSelect(id)}
                 onMouseEnter={() => setHovered(id)}
                 aria-current={isActive ? 'page' : undefined}
-                whileTap={{ scale: 0.96 }}
-                whileHover="hover"
                 className={
-                  'relative flex items-center gap-3 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-[15px] font-medium no-underline transition-colors duration-100 ' +
+                  'relative flex items-center gap-3 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-[15px] font-medium no-underline ' +
                   (isActive || hovered === id ? 'text-white' : 'text-[#B9BCC6]')
                 }
               >
                 {hovered === id && !isActive && (
-                  <motion.span layoutId="nav-hover" className="absolute inset-0 rounded-xl bg-[#2A2B31]" transition={spring} />
+                  <span className="absolute inset-0 rounded-xl bg-[#2A2B31]" />
                 )}
                 {isActive && (
                   <motion.span
@@ -69,10 +62,10 @@ export function Sidebar({ active, onSelect }: { active: string; onSelect: (id: s
                     transition={selectSpring}
                   />
                 )}
-                <motion.span className="relative flex" variants={{ hover: { scale: 1.15, rotate: -6 } }} transition={{ type: 'spring', stiffness: 900, damping: 45, mass: 0.5 }}>
+                <span className="relative flex">
                   <Icon size={20} strokeWidth={1.8} aria-hidden />
-                </motion.span>
-                <motion.span className="relative" variants={{ hover: { x: 2 } }}>{label}</motion.span>
+                </span>
+                <span className="relative">{label}</span>
               </motion.a>
             </li>
           );

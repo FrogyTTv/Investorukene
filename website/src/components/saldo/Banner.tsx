@@ -11,10 +11,10 @@ export function Banner() {
       </p>
       <a
         href="#ukeplan"
-        className="group flex items-center gap-2 rounded-full bg-[#1C1D21] px-[18px] py-2.5 text-sm font-semibold text-white no-underline transition duration-150 ease-out hover:scale-105 hover:bg-[#2D4FEB] active:scale-[0.97]"
+        className="flex items-center gap-2 rounded-full bg-[#1C1D21] px-[18px] py-2.5 text-sm font-semibold text-white no-underline transition-transform duration-100 ease-out hover:scale-105 active:scale-[0.97]"
       >
         Se ukeplanen
-        <ArrowRight size={16} aria-hidden className="transition-transform duration-100 group-hover:translate-x-0.5" />
+        <ArrowRight size={16} aria-hidden />
       </a>
     </div>
   );
