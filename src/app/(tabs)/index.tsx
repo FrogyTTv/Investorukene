@@ -46,7 +46,7 @@ export default function Home() {
         <View className="-mx-[24px] bg-surface rounded-b-[27px] pb-[24px]">
           <SavingsHeatmap />
         </View>
-        <View className="pt-[24px] pb-[17px] bg-background gap-30">
+        <View className="pt-[24px] pb-[17px] bg-background gap-[30px]">
           <Shortcuts />
           {/* TODO: replace the placeholder numbers with real data. */}
           <View className="gap-2">

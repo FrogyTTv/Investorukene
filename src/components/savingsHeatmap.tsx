@@ -65,11 +65,13 @@ const MonthPage = ({ year, month, width, todayKey }: MonthPageProps) => {
     "--color-green",
     "--color-red",
     "--color-surface-raised",
+    "--color-border-strong",
   ]);
   const empty = hexOr(variables[0], "#ffffff");
   const green = hexOr(variables[1], "#97d24a");
   const red = hexOr(variables[2], "#d24a4a");
   const neutral = hexOr(variables[3], "#d7dbe5");
+  const strong = hexOr(variables[4], "#1a261a");
   const today = parseDateKey(todayKey) ?? new Date();
   const isCurrentMonth =
     today.getFullYear() === year && today.getMonth() === month;
@@ -89,7 +91,11 @@ const MonthPage = ({ year, month, width, todayKey }: MonthPageProps) => {
   const styleFor = (value: number, count: number, isToday: boolean) => {
     if (value === 0) {
       // Transactions that cancel out are still activity, unlike an empty day.
-      return { fill: count > 0 ? neutral : empty, ring: null };
+      // Today has no accent colour here, so a dark ring marks it instead.
+      return {
+        fill: count > 0 ? neutral : empty,
+        ring: isToday ? strong : null,
+      };
     }
     const accent = value > 0 ? green : red;
     // Today is filled solid; other days get a 50% fill and a border.
