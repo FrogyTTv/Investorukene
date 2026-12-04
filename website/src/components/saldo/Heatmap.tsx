@@ -5,17 +5,20 @@ import { Card, CardTitle } from './Card';
 import { TODAY, dayValue, type Heat } from '../../data';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Des'];
-const GREEN = '#97D24A';
-const RED = '#D24A4A';
+// Shade by amount: small = light, big = deep. Each step: [fill, border].
+const GREENS = [['#D3EBB2', '#A9D57A'], ['#97D24A', '#76AE2E'], ['#5E8F22', '#45701A']];
+const REDS = [['#EBA9A9', '#DB7C7C'], ['#D24A4A', '#B33636'], ['#A83434', '#862626']];
 
-// Day style from the app (overview-components, savingsHeatmap.tsx):
-// pluss/minus = 50% fill + border in the accent colour, today = solid fill,
-// 0 kr = grey, no purchases = light grey, future = faded.
+// Square style from the app (overview-components): rounded square with a border in its colour.
+// Today gets a dark ring. 0 kr = grey, no purchases = light grey, future = faded.
 function dayStyle(kr: number | null, isToday: boolean): CSSProperties {
+  const ring = isToday ? '#1A261A' : undefined;
   if (kr === null) return { background: '#F6F7F9', opacity: 0.4 };
-  if (kr === 0) return { background: '#D7DBE5', borderColor: isToday ? '#1A261A' : 'transparent' };
-  const accent = kr > 0 ? GREEN : RED;
-  return isToday ? { background: accent } : { background: `${accent}80`, borderColor: accent };
+  if (kr === 0) return { background: '#D7DBE5', borderColor: ring ?? 'transparent' };
+  const a = Math.abs(kr);
+  const step = a < 45 ? 0 : a < 90 ? 1 : 2;
+  const [fill, border] = (kr > 0 ? GREENS : REDS)[step];
+  return { background: fill, borderColor: ring ?? border };
 }
 
 /** Sample amount in kr for a day (null = future, undefined = no purchases). */
@@ -130,8 +133,13 @@ export function Heatmap() {
         <span className="text-[15px] text-[#5A6752]">Spart i {year}</span>
         <span className="flex flex-wrap items-center gap-5">
           <span className="flex items-center gap-3 text-[13px] text-[#5A6752]">
-            <span className="flex items-center gap-1.5"><span className="box-border size-3 rounded-[3px] border-2 border-[#97D24A] bg-[#97D24A80]" />Pluss</span>
-            <span className="flex items-center gap-1.5"><span className="box-border size-3 rounded-[3px] border-2 border-[#D24A4A] bg-[#D24A4A80]" />Minus</span>
+            <span className="flex items-center gap-1">
+              Minus
+              {[...REDS].reverse().concat(GREENS).map(([fill, border]) => (
+                <span key={fill} className="box-border size-3 rounded-[3px] border-2" style={{ background: fill, borderColor: border }} />
+              ))}
+              Pluss
+            </span>
             <span className="flex items-center gap-1.5"><span className="size-3 rounded-[3px] bg-[#D7DBE5]" />Går i null</span>
             <span className="flex items-center gap-1.5"><span className="size-3 rounded-[3px] bg-[#F6F7F9]" />Ingen</span>
           </span>
