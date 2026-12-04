@@ -1,4 +1,4 @@
-import { toDateKey } from "@/db/database";
+import { parseDateKey, toDateKey } from "@/db/database";
 import { useMonthlySavings } from "@/hooks/useMonthlySavings";
 import { formatKroner } from "@/utils/format";
 import * as Haptics from "expo-haptics";
@@ -61,8 +61,14 @@ const mixHex = (from: string, to: string, t: number) => {
   return `#${mixed.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
 };
 
-const MonthPage = ({ year, month, width }: Month & { width: number }) => {
-  const { daily, total } = useMonthlySavings(year, month);
+type MonthPageProps = Month & {
+  width: number;
+  /** Today as a YYYY-MM-DD key, owned by the pager so it stays current. */
+  todayKey: string;
+};
+
+const MonthPage = ({ year, month, width, todayKey }: MonthPageProps) => {
+  const { daily, total, error, loading } = useMonthlySavings(year, month);
   const variables = useCSSVariable([
     "--color-background",
     "--color-green",
@@ -74,7 +80,7 @@ const MonthPage = ({ year, month, width }: Month & { width: number }) => {
   const red = hexOr(variables[2], "#d24a4a");
   const neutral = hexOr(variables[3], "#d7dbe5");
 
-  const today = new Date();
+  const today = parseDateKey(todayKey) ?? new Date();
   const isCurrentMonth =
     today.getFullYear() === year && today.getMonth() === month;
   const daysInMonth = new Date(year, month + 1, 0).getDate();
@@ -112,9 +118,13 @@ const MonthPage = ({ year, month, width }: Month & { width: number }) => {
         <TextH2 className="capitalize">{monthName}</TextH2>
         <View className="flex-row justify-between">
           <TextP className="text-text-muted">{year}</TextP>
-          <TextP className={total < 0 ? "text-red" : "text-text"}>
-            {formatKroner(total)}
-          </TextP>
+          {error ? (
+            <TextP className="text-red">Kunne ikke laste</TextP>
+          ) : (
+            <TextP className={total < 0 ? "text-red" : "text-text"}>
+              {loading ? "–" : formatKroner(total)}
+            </TextP>
+          )}
         </View>
       </View>
 
@@ -176,22 +186,29 @@ const MonthPage = ({ year, month, width }: Month & { width: number }) => {
 export const SavingsHeatmap = () => {
   // `page` is state rather than a ref because it seeds the list's
   // start position whenever the list is remounted.
-  const [{ months, page }, setPager] = useState(() => {
+  const [{ months, page, todayKey }, setPager] = useState(() => {
     const initial = buildMonths();
-    return { months: initial, page: initial.length - 1 };
+    return {
+      months: initial,
+      page: initial.length - 1,
+      todayKey: toDateKey(new Date()),
+    };
   });
   const [width, setWidth] = useState(0);
   const lastMonth = monthKey(months[months.length - 1]);
 
-  // The app can stay open across a month change, so rebuild the list
-  // whenever the screen is focused or the app returns to the foreground.
+  // The app can stay open across midnight or a month change, so update
+  // "today" and the month list whenever the screen is focused or the app
+  // returns to the foreground.
   const refreshMonths = useCallback(() => {
     setPager((current) => {
+      const todayKey = toDateKey(new Date());
+      if (todayKey === current.todayKey) return current;
       const next = buildMonths();
       const currentLast = current.months[current.months.length - 1];
       return monthKey(next[next.length - 1]) === monthKey(currentLast)
-        ? current
-        : { months: next, page: next.length - 1 };
+        ? { ...current, todayKey }
+        : { months: next, page: next.length - 1, todayKey };
     });
   }, []);
 
@@ -234,7 +251,11 @@ export const SavingsHeatmap = () => {
             index,
           })}
           keyExtractor={monthKey}
-          renderItem={({ item }) => <MonthPage {...item} width={width} />}
+          // Re-renders the visible pages when the day changes.
+          extraData={todayKey}
+          renderItem={({ item }) => (
+            <MonthPage {...item} width={width} todayKey={todayKey} />
+          )}
           onMomentumScrollEnd={onMomentumScrollEnd}
           windowSize={3}
           initialNumToRender={1}

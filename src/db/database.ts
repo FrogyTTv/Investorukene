@@ -13,7 +13,12 @@ export const parseDateKey = (value: unknown) => {
   const [year, month, day] = match.slice(1).map(Number);
   const date = new Date(year, month - 1, day);
   // Rejects overflow such as 2026-02-31, which Date would roll into March.
-  return date.getMonth() === month - 1 && date.getDate() === day ? date : null;
+  // The year check rejects 0000-0099, which Date maps to 1900-1999.
+  return date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day
+    ? date
+    : null;
 };
 
 export const toDateKey = (date: Date) => {

@@ -1,4 +1,7 @@
-import { DatabaseErrorBoundary } from "@/components/databaseErrorBoundary";
+import {
+  AppErrorBoundary,
+  DatabaseErrorBoundary,
+} from "@/components/databaseErrorBoundary";
 import { DATABASE_NAME, migrateDbIfNeeded } from "@/db/database";
 import { ReloadProvider } from "@/hooks/useReload";
 import "../global.css";
@@ -28,41 +31,46 @@ export default function RootLayout() {
   return (
     <DatabaseErrorBoundary>
       <SQLiteProvider databaseName={DATABASE_NAME} onInit={migrateDbIfNeeded}>
-        <ReloadProvider>
-          <GestureHandlerRootView style={{ flex: 1, backgroundColor }}>
-            <StatusBar style="dark" />
-            <SafeAreaListener
-              onChange={({ insets }) => {
-                Uniwind.updateInsets(insets);
-              }}
-            >
-              <ThemeProvider value={navigationTheme}>
-                <Stack
-                  screenOptions={{
-                    headerStyle: { backgroundColor },
-                    headerTintColor: textColor,
-                    headerTitleStyle: { color: textColor },
-                    headerShadowVisible: false,
-                    contentStyle: { backgroundColor },
-                  }}
-                >
-                  <Stack.Screen
-                    name="(tabs)"
-                    options={{ headerShown: false }}
-                  />
-                  <Stack.Screen
-                    name="screens/details"
-                    options={{ title: "Detaljer", headerBackTitle: "Tilbake" }}
-                  />
-                  <Stack.Screen
-                    name="screens/day"
-                    options={{ title: "Dag", headerBackTitle: "Tilbake" }}
-                  />
-                </Stack>
-              </ThemeProvider>
-            </SafeAreaListener>
-          </GestureHandlerRootView>
-        </ReloadProvider>
+        <AppErrorBoundary>
+          <ReloadProvider>
+            <GestureHandlerRootView style={{ flex: 1, backgroundColor }}>
+              <StatusBar style="dark" />
+              <SafeAreaListener
+                onChange={({ insets }) => {
+                  Uniwind.updateInsets(insets);
+                }}
+              >
+                <ThemeProvider value={navigationTheme}>
+                  <Stack
+                    screenOptions={{
+                      headerStyle: { backgroundColor },
+                      headerTintColor: textColor,
+                      headerTitleStyle: { color: textColor },
+                      headerShadowVisible: false,
+                      contentStyle: { backgroundColor },
+                    }}
+                  >
+                    <Stack.Screen
+                      name="(tabs)"
+                      options={{ headerShown: false }}
+                    />
+                    <Stack.Screen
+                      name="screens/details"
+                      options={{
+                        title: "Detaljer",
+                        headerBackTitle: "Tilbake",
+                      }}
+                    />
+                    <Stack.Screen
+                      name="screens/day"
+                      options={{ title: "Dag", headerBackTitle: "Tilbake" }}
+                    />
+                  </Stack>
+                </ThemeProvider>
+              </SafeAreaListener>
+            </GestureHandlerRootView>
+          </ReloadProvider>
+        </AppErrorBoundary>
       </SQLiteProvider>
     </DatabaseErrorBoundary>
   );

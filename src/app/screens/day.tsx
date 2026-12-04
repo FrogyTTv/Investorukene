@@ -37,10 +37,11 @@ function DayContent({ date }: { date: Date }) {
     () => getTransactionsForDay(db, dateKey),
     [db, dateKey],
   );
-  const { data: transactions, error } = useFocusQuery<Transaction[]>(
-    query,
-    NO_TRANSACTIONS,
-  );
+  const {
+    data: transactions,
+    error,
+    loading,
+  } = useFocusQuery<Transaction[]>(query, NO_TRANSACTIONS);
 
   const title = date.toLocaleDateString("nb-NO", {
     day: "numeric",
@@ -52,6 +53,8 @@ function DayContent({ date }: { date: Date }) {
     month: "long",
     year: "numeric",
   });
+  // Without a result there is no total to show, so 0 kr would be misleading.
+  const hasResult = !loading && !error;
   const total = transactions.reduce((sum, t) => sum + t.amount, 0);
 
   return (
@@ -62,7 +65,7 @@ function DayContent({ date }: { date: Date }) {
           <View className="bg-surface items-center justify-center gap-2 py-8 px-6 rounded-[27px]">
             <TextP className="text-text-muted">Spart denne dagen</TextP>
             <TextH2 className={total < 0 ? "text-red" : "text-text"}>
-              {formatKroner(total)}
+              {hasResult ? formatKroner(total) : "–"}
             </TextH2>
             <TextP className="text-text-muted capitalize">{fullDate}</TextP>
           </View>
@@ -74,6 +77,10 @@ function DayContent({ date }: { date: Date }) {
                 <TextP className="text-red">
                   Kunne ikke laste transaksjoner
                 </TextP>
+              </View>
+            ) : loading ? (
+              <View className="bg-surface flex-row items-center h-[61px] px-6 rounded-[17px]">
+                <TextP className="text-text-muted">Laster …</TextP>
               </View>
             ) : transactions.length === 0 ? (
               <View className="bg-surface flex-row items-center h-[61px] px-6 rounded-[17px]">

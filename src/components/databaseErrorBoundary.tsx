@@ -2,14 +2,17 @@ import { Component, type ErrorInfo, type ReactNode } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { TextH4, TextP } from "./textSystem";
 
-type Props = { children: ReactNode };
+type Props = {
+  children: ReactNode;
+  /** Shown under the heading on the retry screen. */
+  message: string;
+  /** Prefix for the logged error. */
+  logLabel: string;
+};
 type State = { failed: boolean; attempt: number };
 
-/**
- * Catches a failed database open or migration (SQLiteProvider rethrows it),
- * so the app shows a retry screen instead of crashing on every launch.
- */
-export class DatabaseErrorBoundary extends Component<Props, State> {
+/** Shows a retry screen when anything below it throws during render. */
+class RetryErrorBoundary extends Component<Props, State> {
   state: State = { failed: false, attempt: 0 };
 
   static getDerivedStateFromError(): Partial<State> {
@@ -17,7 +20,7 @@ export class DatabaseErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error("Could not open the database", error, info.componentStack);
+    console.error(this.props.logLabel, error, info.componentStack);
   }
 
   retry = () => {
@@ -31,7 +34,7 @@ export class DatabaseErrorBoundary extends Component<Props, State> {
         <View className="flex-1 bg-background items-center justify-center gap-4 px-6">
           <TextH4>Noe gikk galt</TextH4>
           <TextP className="text-text-muted text-center">
-            Kunne ikke åpne databasen.
+            {this.props.message}
           </TextP>
           <TouchableOpacity
             activeOpacity={0.5}
@@ -51,3 +54,32 @@ export class DatabaseErrorBoundary extends Component<Props, State> {
     );
   }
 }
+
+/**
+ * Catches a failed database open or migration (SQLiteProvider rethrows it),
+ * so the app shows a retry screen instead of crashing on every launch.
+ * Wrap SQLiteProvider's children in AppErrorBoundary, so only database
+ * errors reach this one.
+ */
+export const DatabaseErrorBoundary = ({
+  children,
+}: {
+  children: ReactNode;
+}) => (
+  <RetryErrorBoundary
+    message="Kunne ikke åpne databasen."
+    logLabel="Could not open the database"
+  >
+    {children}
+  </RetryErrorBoundary>
+);
+
+/** Catches render errors in the app itself, below the database provider. */
+export const AppErrorBoundary = ({ children }: { children: ReactNode }) => (
+  <RetryErrorBoundary
+    message="Appen støtte på en uventet feil."
+    logLabel="Unexpected render error"
+  >
+    {children}
+  </RetryErrorBoundary>
+);
