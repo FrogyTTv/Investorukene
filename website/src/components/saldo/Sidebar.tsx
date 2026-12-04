@@ -63,7 +63,7 @@ export function Sidebar({ active, onSelect }: { active: string; onSelect: (id: s
                 {isActive && (
                   <motion.span
                     layoutId="nav-pill"
-                    className="absolute inset-0 rounded-xl bg-[#2D4FEB] shadow-[0_6px_20px_-6px_rgba(45,79,235,0.8)]"
+                    className="absolute inset-0 rounded-xl bg-[#2D4FEB]"
                     transition={spring}
                   />
                 )}

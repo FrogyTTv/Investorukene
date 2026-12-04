@@ -9,7 +9,7 @@ export function TopBar({ onAdd }: { onAdd: () => void }) {
         type="button"
         whileHover="hover"
         whileTap={{ scale: 0.97 }}
-        className="flex min-h-12 cursor-pointer items-center gap-3 rounded-full border border-[#E1E5EB] bg-white py-1.5 pr-[18px] pl-1.5 text-[15px] font-semibold text-[#191923] transition-[border-color,box-shadow] hover:border-[#2D4FEB] hover:shadow-[0_6px_18px_-8px_rgba(45,79,235,0.5)]"
+        className="flex min-h-12 cursor-pointer items-center gap-3 rounded-full border border-[#E1E5EB] bg-white py-1.5 pr-[18px] pl-1.5 text-[15px] font-semibold text-[#191923] transition-[border-color] hover:border-[#2D4FEB]"
       >
         <span className="relative flex size-9 items-center justify-center">
           <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90" aria-hidden>
@@ -23,7 +23,7 @@ export function TopBar({ onAdd }: { onAdd: () => void }) {
       </motion.button>
 
       <div className="flex w-full items-center gap-3 sm:w-auto">
-        <label className="flex min-h-[46px] flex-1 items-center gap-2 rounded-xl border border-[#E1E5EB] px-3.5 text-sm text-[#5A6752] transition-[border-color,box-shadow] focus-within:border-[#2D4FEB] focus-within:shadow-[0_0_0_4px_#D6E1FC] hover:border-[#C9D6FA] sm:flex-none">
+        <label className="flex min-h-[46px] flex-1 items-center gap-2 rounded-xl border border-[#E1E5EB] px-3.5 text-sm text-[#5A6752] transition-[border-color] focus-within:border-[#2D4FEB] hover:border-[#C9D6FA] sm:flex-none">
           <Search size={18} aria-hidden />
           <span className="sr-only">Søk</span>
           <input type="search" placeholder="Søk i kjøp" className="w-full border-0 bg-transparent text-sm text-[#191923] outline-none sm:w-40" />

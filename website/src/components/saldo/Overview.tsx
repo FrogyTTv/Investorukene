@@ -25,7 +25,7 @@ export function Overview() {
             whileHover="hover"
             whileTap={{ scale: 0.98 }}
             variants={{ hover: { y: -4 } }}
-            className="flex items-center gap-3.5 rounded-[14px] border border-transparent bg-[#F6F8FB] px-3.5 py-3 text-inherit no-underline transition-[background-color,border-color,box-shadow] duration-200 hover:border-[#D6E1FC] hover:bg-white hover:shadow-[0_10px_24px_-12px_rgba(45,79,235,0.35)]"
+            className="flex items-center gap-3.5 rounded-[14px] border border-transparent bg-[#F6F8FB] px-3.5 py-3 text-inherit no-underline transition-[background-color,border-color] duration-200 hover:border-[#D6E1FC] hover:bg-white"
           >
             <motion.span
               className={`flex size-[42px] shrink-0 items-center justify-center rounded-full ${bg} ${fg}`}

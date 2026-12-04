@@ -6,7 +6,7 @@ export function Card({ id, className = '', children }: { id?: string; className?
     <motion.section
       id={id}
       className={
-        'box-border min-w-0 rounded-[20px] border border-[#E6E9EE] bg-white p-4 transition-[border-color,box-shadow] duration-300 hover:border-[#D6E1FC] hover:shadow-[0_12px_32px_-16px_rgba(28,29,33,0.18)] sm:p-6 ' +
+        'box-border min-w-0 rounded-[20px] border border-[#E6E9EE] bg-white p-4 transition-[border-color] duration-300 hover:border-[#D6E1FC] sm:p-6 ' +
         className
       }
       initial={{ opacity: 0, y: 28, scale: 0.985 }}
