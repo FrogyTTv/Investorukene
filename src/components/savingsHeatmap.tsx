@@ -1,6 +1,6 @@
 import { parseDateKey, toDateKey } from "@/db/database";
 import { useMonthlySavings } from "@/hooks/useMonthlySavings";
-import { amountColor, capitalizeFirst, formatKroner } from "@/utils/format";
+import { capitalizeFirst, formatKroner } from "@/utils/format";
 import * as Haptics from "expo-haptics";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -13,7 +13,6 @@ import {
   type NativeSyntheticEvent,
 } from "react-native";
 import { FlatList } from "react-native-gesture-handler";
-import { useCSSVariable } from "uniwind";
 import { TextP, TextPS } from "./textSystem";
 
 const WEEKDAYS = ["M", "T", "O", "T", "F", "L", "S"];
@@ -37,9 +36,17 @@ const buildMonths = (): Month[] => {
 
 const monthKey = ({ year, month }: Month) => `${year}-${month}`;
 
-const HEX_PATTERN = /^#[0-9a-f]{6}$/i;
-const hexOr = (value: unknown, fallback: string) =>
-  typeof value === "string" && HEX_PATTERN.test(value) ? value : fallback;
+const SAVED_FILL = "#80fa7c";
+const SPENT_FILL = "#fa7c7e";
+const EVEN_FILL = "rgba(255, 255, 255, 0.24)";
+const EMPTY_FILL = "rgba(255, 255, 255, 0.1)";
+
+const fillFor = (value: number, count: number) => {
+  if (value > 0) return SAVED_FILL;
+  if (value < 0) return SPENT_FILL;
+  // Transactions that cancel out are still activity, unlike an empty day.
+  return count > 0 ? EVEN_FILL : EMPTY_FILL;
+};
 
 // Ignores the second tap of a double tap, which would push the day screen twice.
 const PRESS_GUARD_MS = 500;
@@ -59,16 +66,6 @@ type MonthPageProps = Month & {
 
 const MonthPage = ({ year, month, width, todayKey }: MonthPageProps) => {
   const { daily } = useMonthlySavings(year, month);
-  const variables = useCSSVariable([
-    "--color-background",
-    "--color-green",
-    "--color-red",
-    "--color-surface-raised",
-  ]);
-  const empty = hexOr(variables[0], "#ffffff");
-  const green = hexOr(variables[1], "#97d24a");
-  const red = hexOr(variables[2], "#d24a4a");
-  const neutral = hexOr(variables[3], "#d7dbe5");
   const today = parseDateKey(todayKey) ?? new Date();
   const isCurrentMonth =
     today.getFullYear() === year && today.getMonth() === month;
@@ -85,19 +82,15 @@ const MonthPage = ({ year, month, width, todayKey }: MonthPageProps) => {
     cells.slice(i * 7, i * 7 + 7),
   );
 
-  const fillFor = (value: number, count: number) => {
-    if (value > 0) return green;
-    if (value < 0) return red;
-    // Transactions that cancel out are still activity, unlike an empty day.
-    return count > 0 ? neutral : empty;
-  };
-
   return (
     <View style={{ width }} className="px-[24px]">
       <View className="gap-[6px]">
         <View className="flex-row gap-[6px]">
           {WEEKDAYS.map((label, i) => (
-            <TextPS key={i} className="flex-1 text-center text-text-muted">
+            <TextPS
+              key={i}
+              className="flex-1 text-center text-background opacity-70"
+            >
               {label}
             </TextPS>
           ))}
@@ -155,11 +148,13 @@ const MonthSummary = ({ year, month }: Month) => {
 
   return (
     <View className="flex-row justify-between px-[24px] pt-[12px]">
-      <TextP className="text-text-muted">{capitalizeFirst(monthName)}</TextP>
+      <TextP className="text-background opacity-70">
+        {capitalizeFirst(monthName)}
+      </TextP>
       {error ? (
-        <TextP className="text-red">Kunne ikke laste</TextP>
+        <TextP className="text-background">Kunne ikke laste</TextP>
       ) : (
-        <TextP className={`font-medium ${loading ? "" : amountColor(total)}`}>
+        <TextP className="font-medium text-background">
           {loading ? "–" : formatKroner(total)}
         </TextP>
       )}

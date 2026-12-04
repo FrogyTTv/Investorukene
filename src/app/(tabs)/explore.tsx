@@ -24,10 +24,11 @@ export default function Explore() {
             accessibilityRole="button"
             accessibilityLabel="Registrer beløp"
             onPress={() => router.push("/screens/register")}
-            className="bg-surface items-center justify-center h-[155px] py-8 px-6 rounded-[27px]"
+            className="bg-brand items-center justify-center h-[155px] py-8 px-6 rounded-[27px]"
           >
             <View className="w-9 aspect-square rounded-full justify-center items-center">
-              <Text className="text-[25px] text-text">+</Text>
+              <Text className="text-[25px] text-background">+</Text>
+              {/* Add text like Legg til... */}
             </View>
           </TouchableOpacity>
           <TransactionLog />

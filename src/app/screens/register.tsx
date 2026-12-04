@@ -12,6 +12,7 @@ import { formatKroner } from "@/utils/format";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
+import { StatusBar } from "expo-status-bar";
 import { SymbolView } from "expo-symbols";
 import { useRef, useState } from "react";
 import { TouchableOpacity, View } from "react-native";
@@ -32,7 +33,11 @@ export default function Register() {
   const [saved, setSaved] = useState<number | null>(null);
   // Set synchronously, so a second tap is ignored before the next render.
   const savingRef = useRef(false);
-  const textColor = String(useCSSVariable("--color-text"));
+  const [textColor, brandColor, backgroundColor] = useCSSVariable([
+    "--color-text",
+    "--color-brand",
+    "--color-background",
+  ]).map(String);
 
   // Kept in state so the date shown is also the date that is saved.
   const [today] = useState(() => new Date());
@@ -90,7 +95,7 @@ export default function Register() {
     setSaved(null);
   };
 
-  const closeButton = (
+  const closeButton = (tint: string) => (
     <TouchableOpacity
       activeOpacity={0.5}
       accessibilityRole="button"
@@ -101,7 +106,7 @@ export default function Register() {
     >
       <SymbolView
         name={{ ios: "xmark", android: "close", web: "close" }}
-        tintColor={textColor}
+        tintColor={tint}
         size={20}
       />
     </TouchableOpacity>
@@ -112,27 +117,32 @@ export default function Register() {
     return (
       <StyledSafeAreaView
         edges={["top", "bottom", "left", "right"]}
-        className="flex-1 bg-background"
+        className="flex-1 bg-brand"
       >
+        <StatusBar style="light" />
         <View className="flex-1 px-[24px]">
-          <View className="pt-[10px]">{closeButton}</View>
+          <View className="pt-[10px]">{closeButton(backgroundColor)}</View>
           <View className="flex-1 gap-[18px] pt-[24px]">
-            <View className="w-[64px] aspect-square rounded-full bg-green items-center justify-center">
+            <View className="w-[64px] aspect-square rounded-full bg-background items-center justify-center">
               <SymbolView
                 name={{ ios: "checkmark", android: "check", web: "check" }}
-                tintColor="#ffffff"
+                tintColor={brandColor}
                 size={30}
                 weight="bold"
               />
             </View>
-            <TextDisplay>
+            <TextDisplay className="text-background">
               {isDeposit ? "Du la til" : "Du tok ut"}{" "}
               {Math.abs(saved).toLocaleString("nb-NO")} kr
             </TextDisplay>
           </View>
           <View className="gap-[10px] pb-[10px]">
-            <SecondaryButton label="Registrer ny" onPress={startOver} />
-            <PrimaryButton label="Ferdig" onPress={() => router.back()} />
+            <SecondaryButton label="Registrer ny" onPress={startOver} onBrand />
+            <PrimaryButton
+              label="Ferdig"
+              onPress={() => router.back()}
+              onBrand
+            />
           </View>
         </View>
       </StyledSafeAreaView>
@@ -145,7 +155,7 @@ export default function Register() {
       className="flex-1 bg-background"
     >
       <View className="flex-row items-center px-[24px] pt-[10px]">
-        {closeButton}
+        {closeButton(textColor)}
         <View className="flex-1 items-center">
           <TextP className="font-medium">Registrer beløp</TextP>
         </View>
