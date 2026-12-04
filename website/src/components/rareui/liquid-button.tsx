@@ -143,7 +143,7 @@ export default function LiquidButton({
         className={cn(
           'group relative inline-flex cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent p-0 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2'
         )}
-        whileHover={{ scale: 1.025 }}
+        whileHover={{ scale: 1.05 }} // Saldo: a bit bigger on hover (Rare UI: 1.025)
         whileTap={{ scale: 0.96 }}
         transition={{ type: 'spring', stiffness: 450, damping: 22 }}
         {...props}

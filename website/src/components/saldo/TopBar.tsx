@@ -8,6 +8,7 @@ export function TopBar({ onAdd }: { onAdd: () => void }) {
       <motion.button
         type="button"
         whileHover="hover"
+        variants={{ hover: { scale: 1.04 } }}
         whileTap={{ scale: 0.97 }}
         className="flex min-h-12 cursor-pointer items-center gap-3 rounded-full border border-[#E1E5EB] bg-white py-1.5 pr-[18px] pl-1.5 text-[15px] font-semibold text-[#191923] transition-[border-color] hover:border-[#2D4FEB]"
       >
