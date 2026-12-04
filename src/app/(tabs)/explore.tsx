@@ -14,7 +14,7 @@ export default function Explore() {
     >
       <StyledScrollView stickyHeader={true}>
         <View className="pt-[10px] pb-[17px] bg-background">
-          <TextH2>Utforsk</TextH2>
+          <TextH2>Aktivitet</TextH2>
         </View>
         <TouchableOpacity
           activeOpacity={0.5}
