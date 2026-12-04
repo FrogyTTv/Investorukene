@@ -22,7 +22,7 @@ export function Sidebar({ active, onSelect }: { active: string; onSelect: (id: s
   return (
     <nav
       aria-label="Hovedmeny"
-      className="flex w-full flex-col gap-3 bg-[#1C1D21] px-4 py-3.5 text-white lg:sticky lg:top-0 lg:h-screen lg:w-[264px] lg:shrink-0 lg:gap-7 lg:px-[18px] lg:py-6"
+      className="flex w-full flex-col gap-3 bg-[#1C1D21] px-4 py-3.5 text-white lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:h-dvh lg:w-[264px] lg:overflow-y-auto lg:gap-7 lg:px-[18px] lg:py-6"
     >
       <motion.a
         href="#hjem"

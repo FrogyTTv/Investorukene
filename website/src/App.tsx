@@ -17,7 +17,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
     <div className="flex min-h-screen flex-col bg-white text-[#191923] lg:flex-row" style={{ fontFamily: "'Mona Sans', Inter, system-ui, sans-serif" }}>
       <Sidebar active={active} onSelect={setActive} />
-      <main className="flex min-w-0 flex-1 flex-col">
+      <main className="flex min-w-0 flex-1 flex-col lg:ml-[264px]">
         <TopBar onAdd={() => setActive('aktivitet')} />
         <div className="box-border flex w-full max-w-[1240px] flex-col gap-4 px-4 pt-4 pb-8 lg:gap-6 lg:px-9 lg:pt-7 lg:pb-12">
           <Banner />
