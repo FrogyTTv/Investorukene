@@ -1,6 +1,6 @@
 'use client';
 // From RareUI (https://rareui.in, now ShitUI https://shitui.in) by Swapnil Kalambe.
-// MIT + Commons Clause + Attribution. Copied from the shadcn registry, import path changed only.
+// MIT + Commons Clause + Attribution. Copied from the shadcn registry, import path changed; Saldo added pillClassName/activeTextClassName props.
 
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
@@ -16,6 +16,10 @@ interface AnimatedTabsProps {
   activeTab: string;
   onChange: (id: string) => void;
   className?: string;
+  /** Saldo: color of the selected pill (Tailwind classes). */
+  pillClassName?: string;
+  /** Saldo: text color of the selected tab. */
+  activeTextClassName?: string;
 }
 
 export const AnimatedTabs: React.FC<AnimatedTabsProps> = ({
@@ -23,6 +27,8 @@ export const AnimatedTabs: React.FC<AnimatedTabsProps> = ({
   activeTab,
   onChange,
   className,
+  pillClassName,
+  activeTextClassName,
 }) => {
   const [hoveredTab, setHoveredTab] = useState<string | null>(null);
 
@@ -56,7 +62,7 @@ export const AnimatedTabs: React.FC<AnimatedTabsProps> = ({
             className={cn(
               'relative z-10 cursor-pointer rounded-full px-3 py-2 text-xs font-semibold whitespace-nowrap transition-colors duration-200 outline-none sm:px-4 sm:py-2.5 sm:text-sm md:px-6',
               isActive
-                ? 'text-white dark:text-black' // Active text
+                ? cn('text-white dark:text-black', activeTextClassName) // Active text
                 : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-300' // Inactive text
             )}
             style={{
@@ -67,7 +73,7 @@ export const AnimatedTabs: React.FC<AnimatedTabsProps> = ({
             {isActive && (
               <motion.div
                 layoutId="active-pill"
-                className="absolute inset-0 z-[-1] rounded-full bg-black shadow-xl dark:bg-white dark:shadow-[0_0_20px_rgba(255,255,255,0.3)]"
+                className={cn('absolute inset-0 z-[-1] rounded-full bg-black shadow-xl dark:bg-white dark:shadow-[0_0_20px_rgba(255,255,255,0.3)]', pillClassName)}
                 transition={{
                   type: 'spring',
                   stiffness: 320,

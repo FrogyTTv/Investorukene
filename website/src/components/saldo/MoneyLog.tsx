@@ -22,12 +22,14 @@ export function MoneyLog() {
           <h2 className="m-0 text-xl font-bold">Pengelogg</h2>
           <span className="rounded-full border border-[#C9D6FA] bg-[#EEF3FF] px-2.5 py-[3px] text-[13px] font-semibold text-[#2D4FEB]">{rows.length} poster</span>
         </div>
-        {/* RareUI AnimatedTabs, restyled to Saldo: flat, no glass */}
+        {/* RareUI AnimatedTabs, restyled to Saldo: flat, no glass, selected = Saldo blue #2D4FEB */}
         <AnimatedTabs
           tabs={[{ id: 'uke', label: 'Uke' }, { id: 'maned', label: 'Måned' }]}
           activeTab={period}
           onChange={setPeriod}
           className="border-0 bg-[#EEF1F4] shadow-none backdrop-blur-none dark:bg-[#EEF1F4]"
+          pillClassName="bg-[#2D4FEB] shadow-md dark:bg-[#2D4FEB] dark:shadow-md"
+          activeTextClassName="text-white dark:text-white"
         />
       </div>
 
