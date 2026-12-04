@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { AnimatedTabs } from '../rareui/animated-tab';
 import { MONTH_LOG, WEEK_LOG, kr, type Entry } from '../../data';
 
@@ -41,8 +42,18 @@ export function MoneyLog() {
           <span role="columnheader" className="hidden p-3 md:block">Type</span>
           <span role="columnheader" className="px-4 py-3 text-right sm:px-6">Beløp</span>
         </div>
+        <AnimatePresence initial={false}>
         {rows.map((r, i) => (
-          <div role="row" key={i} className={`${cols} border-t border-[#EEF1F4] hover:bg-[#F6F8FB]`}>
+          <motion.div
+            role="row"
+            key={`${r.name}-${r.date}-${i}`}
+            layout
+            initial={{ opacity: 0, x: -16, height: 0 }}
+            animate={{ opacity: 1, x: 0, height: 'auto' }}
+            exit={{ opacity: 0, x: 16, height: 0 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 28, delay: i >= 6 ? (i - 6) * 0.05 : 0 }}
+            className={`${cols} overflow-hidden border-t border-[#EEF1F4] hover:bg-[#F6F8FB]`}
+          >
             <span role="cell" className="flex items-center gap-3 px-4 py-3.5 sm:px-6">
               <span className={`flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold text-[#1C1D21] ${r.amount > 0 ? 'bg-[#97D24A]' : 'bg-[#D6E1FC]'}`}>{r.name[0]}</span>
               <span>
@@ -56,8 +67,9 @@ export function MoneyLog() {
               <span className={`inline-block rounded-full px-2.5 py-1 text-[13px] font-semibold ${badge[r.type]}`}>{r.type}</span>
             </span>
             <span role="cell" className={`px-4 py-3.5 text-right font-bold tabular-nums sm:px-6 ${r.amount > 0 ? 'text-[#3F6614]' : 'text-[#B83A3A]'}`}>{kr(r.amount)}</span>
-          </div>
+          </motion.div>
         ))}
+        </AnimatePresence>
       </div>
     </section>
   );

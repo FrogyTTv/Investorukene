@@ -1,3 +1,4 @@
+import { motion } from 'motion/react';
 import { ChevronRight, Clock, Receipt, TrendingUp, Wallet } from 'lucide-react';
 import { Card, CardTitle } from './Card';
 
@@ -13,8 +14,16 @@ export function Overview() {
     <Card>
       <CardTitle>Oversikt</CardTitle>
       <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3">
-        {stats.map(({ href, value, label, Icon, bg, fg }) => (
-          <a key={label} href={href} className="flex items-center gap-3.5 rounded-[14px] bg-[#F6F8FB] px-3.5 py-3 text-inherit no-underline transition-colors hover:bg-[#EEF1F4]">
+        {stats.map(({ href, value, label, Icon, bg, fg }, i) => (
+          <motion.a
+            key={label}
+            href={href}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.15 + i * 0.07, type: 'spring', stiffness: 160, damping: 18 }}
+            whileHover={{ y: -3 }}
+            whileTap={{ scale: 0.98 }}
+            className="flex items-center gap-3.5 rounded-[14px] bg-[#F6F8FB] px-3.5 py-3 text-inherit no-underline transition-colors hover:bg-[#EEF1F4]">
             <span className={`flex size-[42px] shrink-0 items-center justify-center rounded-full ${bg} ${fg}`}>
               <Icon size={20} aria-hidden />
             </span>
@@ -23,7 +32,7 @@ export function Overview() {
               <span className="text-[13px] text-[#5A6752]">{label}</span>
             </span>
             <ChevronRight size={18} aria-hidden />
-          </a>
+          </motion.a>
         ))}
       </div>
     </Card>

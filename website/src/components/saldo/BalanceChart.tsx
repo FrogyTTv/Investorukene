@@ -1,3 +1,4 @@
+import { motion } from 'motion/react';
 import { Card, CardTitle } from './Card';
 
 export function BalanceChart() {
@@ -22,11 +23,16 @@ export function BalanceChart() {
           <text x="204" y="216">4.</text>
           <text x="556" y="216">16.</text>
         </g>
-        <path d="M40 20 L95 46 L150 62 L210 177" fill="none" stroke="#2D4FEB" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
-        <path d="M210 177 L560 200" fill="none" stroke="#2D4FEB" strokeWidth="2" strokeDasharray="6 6" />
-        <circle cx="210" cy="177" r="6" fill="#2D4FEB" stroke="#fff" strokeWidth="2" />
-        <rect x="222" y="148" width="74" height="24" rx="12" fill="#1C1D21" />
-        <text x="259" y="164" textAnchor="middle" fontSize="12" fontWeight="700" fill="#fff">300 kr</text>
+        <motion.path
+          d="M40 20 L95 46 L150 62 L210 177" fill="none" stroke="#2D4FEB" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round"
+          initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 1.1, ease: 'easeInOut' }}
+        />
+        <motion.g initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 1, duration: 0.4 }}>
+          <path d="M210 177 L560 200" fill="none" stroke="#2D4FEB" strokeWidth="2" strokeDasharray="6 6" />
+          <circle cx="210" cy="177" r="6" fill="#2D4FEB" stroke="#fff" strokeWidth="2" />
+          <rect x="222" y="148" width="74" height="24" rx="12" fill="#1C1D21" />
+          <text x="259" y="164" textAnchor="middle" fontSize="12" fontWeight="700" fill="#fff">300 kr</text>
+        </motion.g>
       </svg>
     </Card>
   );

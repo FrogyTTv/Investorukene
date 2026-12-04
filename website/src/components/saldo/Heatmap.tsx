@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { motion } from 'motion/react';
 import { LiquidTooltip } from '../rareui/liquid-tooltip';
 import { Card, CardTitle } from './Card';
 import { TODAY, dayValue, type Heat } from '../../data';
@@ -67,7 +68,13 @@ export function Heatmap() {
           </div>
           <div role="img" aria-label={`Kart over pluss- og minusdager i ${year}`} className="flex gap-[2px]">
             {weeks.map((days, w) => (
-              <div key={w} className="flex flex-1 flex-col gap-[2px]">
+              <motion.div
+                key={`${year}-${w}`}
+                className="flex flex-1 flex-col gap-[2px]"
+                initial={{ opacity: 0, scale: 0.6 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: w * 0.012, type: 'spring', stiffness: 260, damping: 20 }}
+              >
                 {days.map((d) =>
                   d.inYear ? (
                     <LiquidTooltip key={d.key} className="block w-full" text={`${d.date.getDate()}.${d.date.getMonth() + 1}: ${label(d.v)}`}>
@@ -84,7 +91,7 @@ export function Heatmap() {
                     <span key={d.key} className="block aspect-square w-full" />
                   ),
                 )}
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>

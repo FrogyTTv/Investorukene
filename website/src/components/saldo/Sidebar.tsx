@@ -1,3 +1,4 @@
+import { motion } from 'motion/react';
 import { Zap, LayoutGrid, ArrowUpDown, PieChart, CalendarDays, Target, ListChecks, User, ArrowRight } from 'lucide-react';
 
 const items = [
@@ -32,12 +33,19 @@ export function Sidebar({ active, onSelect }: { active: string; onSelect: (id: s
                 onClick={() => onSelect(id)}
                 aria-current={isActive ? 'page' : undefined}
                 className={
-                  'flex items-center gap-3 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-[15px] font-medium no-underline transition-colors ' +
-                  (isActive ? 'bg-[#2D4FEB] text-white' : 'text-[#B9BCC6] hover:bg-[#2A2B31] hover:text-white')
+                  'relative flex items-center gap-3 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-[15px] font-medium no-underline transition-colors ' +
+                  (isActive ? 'text-white' : 'text-[#B9BCC6] hover:bg-[#2A2B31] hover:text-white')
                 }
               >
-                <Icon size={20} strokeWidth={1.8} aria-hidden />
-                {label}
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-pill"
+                    className="absolute inset-0 -z-0 rounded-xl bg-[#2D4FEB]"
+                    transition={{ type: 'spring', stiffness: 320, damping: 32, mass: 0.9 }}
+                  />
+                )}
+                <Icon size={20} strokeWidth={1.8} aria-hidden className="relative" />
+                <span className="relative">{label}</span>
               </a>
             </li>
           );

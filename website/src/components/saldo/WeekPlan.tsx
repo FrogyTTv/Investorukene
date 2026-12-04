@@ -1,3 +1,4 @@
+import { motion } from 'motion/react';
 import { Card, CardTitle } from './Card';
 import { DAILY_BUDGET, TODAY_INDEX, WEEK_PLAN } from '../../data';
 
@@ -16,7 +17,14 @@ export function WeekPlan() {
             >
               <span className="w-9 text-sm font-semibold">{day}</span>
               <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[#EEF1F4]">
-                <div className="h-full rounded-full" style={{ width: `${pct}%`, background: over ? '#D24A4A' : '#97D24A' }} />
+                <motion.div
+                  className="h-full rounded-full"
+                  style={{ background: over ? '#D24A4A' : '#97D24A' }}
+                  initial={{ width: 0 }}
+                  whileInView={{ width: `${pct}%` }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.1 + i * 0.06, type: 'spring', stiffness: 90, damping: 18 }}
+                />
               </div>
               <span className="w-[84px] text-right text-sm tabular-nums">
                 {spent === null ? '–' : spent} / {DAILY_BUDGET}
