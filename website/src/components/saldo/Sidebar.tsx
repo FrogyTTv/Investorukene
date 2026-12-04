@@ -14,7 +14,9 @@ const items = [
 ];
 
 // Same spring as the Rare UI AnimatedTabs pill
+// Hover pill: fast. Selected pill: the slower, smooth Rare UI spring when you click.
 const spring = { type: 'spring', stiffness: 900, damping: 50, mass: 0.5 } as const;
+const selectSpring = { type: 'spring', stiffness: 320, damping: 32, mass: 0.9 } as const;
 
 export function Sidebar({ active, onSelect }: { active: string; onSelect: (id: string) => void }) {
   const [hovered, setHovered] = useState<string | null>(null);
@@ -64,7 +66,7 @@ export function Sidebar({ active, onSelect }: { active: string; onSelect: (id: s
                   <motion.span
                     layoutId="nav-pill"
                     className="absolute inset-0 rounded-xl bg-[#2D4FEB]"
-                    transition={spring}
+                    transition={selectSpring}
                   />
                 )}
                 <motion.span className="relative flex" variants={{ hover: { scale: 1.15, rotate: -6 } }} transition={{ type: 'spring', stiffness: 900, damping: 45, mass: 0.5 }}>
