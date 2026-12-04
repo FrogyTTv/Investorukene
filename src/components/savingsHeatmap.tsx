@@ -37,7 +37,7 @@ const buildMonths = (): Month[] => {
 
 const monthKey = ({ year, month }: Month) => `${year}-${month}`;
 
-// mixHex only understands #rrggbb, so anything else falls back to a known colour.
+// The 50% fill appends an alpha byte, so only #rrggbb is accepted.
 const HEX_PATTERN = /^#[0-9a-f]{6}$/i;
 const hexOr = (value: unknown, fallback: string) =>
   typeof value === "string" && HEX_PATTERN.test(value) ? value : fallback;
@@ -50,15 +50,6 @@ const openDay = (date: string) => {
   if (now - lastDayPress < PRESS_GUARD_MS) return;
   lastDayPress = now;
   router.push({ pathname: "/screens/day", params: { date } });
-};
-
-const mixHex = (from: string, to: string, t: number) => {
-  const parse = (hex: string) =>
-    [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  const a = parse(from);
-  const b = parse(to);
-  const mixed = a.map((c, i) => Math.round(c + (b[i] - c) * t));
-  return `#${mixed.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
 };
 
 type MonthPageProps = Month & {
@@ -79,7 +70,6 @@ const MonthPage = ({ year, month, width, todayKey }: MonthPageProps) => {
   const green = hexOr(variables[1], "#97d24a");
   const red = hexOr(variables[2], "#d24a4a");
   const neutral = hexOr(variables[3], "#d7dbe5");
-
   const today = parseDateKey(todayKey) ?? new Date();
   const isCurrentMonth =
     today.getFullYear() === year && today.getMonth() === month;
@@ -96,16 +86,16 @@ const MonthPage = ({ year, month, width, todayKey }: MonthPageProps) => {
     cells.slice(i * 7, i * 7 + 7),
   );
 
-  const maxAbs = Math.max(
-    1,
-    ...[...daily.values()].map(({ total }) => Math.abs(total)),
-  );
-  const colorFor = (value: number, count: number) => {
-    // Transactions that cancel out are still activity, unlike an empty day.
-    if (value === 0) return count > 0 ? neutral : empty;
-    // Floor the intensity so small amounts are still visibly red/green.
-    const t = 0.3 + 0.7 * Math.min(1, Math.abs(value) / maxAbs);
-    return mixHex(empty, value > 0 ? green : red, t);
+  const styleFor = (value: number, count: number, isToday: boolean) => {
+    if (value === 0) {
+      // Transactions that cancel out are still activity, unlike an empty day.
+      return { fill: count > 0 ? neutral : empty, ring: null };
+    }
+    const accent = value > 0 ? green : red;
+    // Today is filled solid; other days get a 50% fill and a border.
+    return isToday
+      ? { fill: accent, ring: null }
+      : { fill: `${accent}80`, ring: accent };
   };
 
   return (
@@ -132,6 +122,7 @@ const MonthPage = ({ year, month, width, todayKey }: MonthPageProps) => {
                 total: 0,
                 count: 0,
               };
+              const { fill, ring } = styleFor(dayTotal, count, isToday);
               const dateLabel = dayDate.toLocaleDateString("nb-NO", {
                 weekday: "long",
                 day: "numeric",
@@ -150,12 +141,13 @@ const MonthPage = ({ year, month, width, todayKey }: MonthPageProps) => {
                   }
                   onPress={() => openDay(date)}
                   className={`flex-1 aspect-square rounded-[10px] ${isFuture ? "opacity-40" : ""}`}
-                  style={{ backgroundColor: colorFor(dayTotal, count) }}
-                >
-                  {isToday && (
-                    <View className="absolute inset-[4px] rounded-[6px] border-2 border-border-strong" />
-                  )}
-                </TouchableOpacity>
+                  style={{
+                    backgroundColor: fill,
+                    // Always the same width so bordered and plain days stay the same size.
+                    borderWidth: 4,
+                    borderColor: ring ?? "transparent",
+                  }}
+                />
               );
             })}
           </View>
