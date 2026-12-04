@@ -111,8 +111,8 @@ const MonthPage = ({ year, month, width, todayKey }: MonthPageProps) => {
                 count: 0,
               };
               const fill = fillFor(dayTotal, count);
-              // Today has no colour when its total is 0, so a ring marks it.
-              const ringed = isToday && dayTotal === 0;
+              // Every day is filled solid, so a ring is what marks today.
+              const ringed = isToday;
               const dateLabel = dayDate.toLocaleDateString("nb-NO", {
                 weekday: "long",
                 day: "numeric",

@@ -39,9 +39,10 @@ export default function Register() {
     "--color-background",
   ]).map(String);
 
-  // Kept in state so the date shown is also the date that is saved.
-  const [today] = useState(() => new Date());
-  const { total, error, loading } = useMonthlySavings(
+  // The date the next transaction is saved on. Read again in `startOver`,
+  // so an entry made after midnight does not get the previous day's date.
+  const [today, setToday] = useState(() => new Date());
+  const { total, error, loading, reload } = useMonthlySavings(
     today.getFullYear(),
     today.getMonth(),
   );
@@ -61,6 +62,11 @@ export default function Register() {
       // Keeps the digits that fit, so "00" still adds one zero at the limit.
       return next.slice(0, MAX_DIGITS);
     });
+  };
+
+  const clearDigits = () => {
+    if (digits !== "") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setDigits("");
   };
 
   const setType = (withdrawal: boolean) => {
@@ -87,10 +93,13 @@ export default function Register() {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     setSaved(signedAmount);
     setSaving(false);
+    // The screen keeps focus, so the month total has to be loaded again here.
+    reload();
   };
 
   const startOver = () => {
     savingRef.current = false;
+    setToday(new Date());
     setDigits("");
     setSaved(null);
   };
@@ -225,7 +234,10 @@ export default function Register() {
               accessibilityRole="button"
               accessibilityLabel={key === "del" ? "Slett" : key}
               onPress={() => pressKey(key)}
-              onLongPress={key === "del" ? () => setDigits("") : undefined}
+              accessibilityHint={
+                key === "del" ? "Hold inne for å tømme beløpet" : undefined
+              }
+              onLongPress={key === "del" ? clearDigits : undefined}
               className="w-1/3 h-[62px] items-center justify-center"
             >
               {key === "del" ? (

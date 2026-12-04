@@ -1,6 +1,7 @@
 import StyledScrollView from "@/components/styledScrollview";
 import { TextH2 } from "@/components/textSystem";
 import { TransactionLog } from "@/components/transactionLog";
+import { guardedPress } from "@/utils/pressGuard";
 import { router } from "expo-router";
 import { Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -23,7 +24,7 @@ export default function Explore() {
             activeOpacity={0.5}
             accessibilityRole="button"
             accessibilityLabel="Registrer beløp"
-            onPress={() => router.push("/screens/register")}
+            onPress={() => guardedPress(() => router.push("/screens/register"))}
             className="bg-brand items-center justify-center h-[155px] py-8 px-6 rounded-[27px]"
           >
             <View className="w-9 aspect-square rounded-full justify-center items-center">

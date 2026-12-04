@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
  * Only the latest request may update state, so a slow earlier response
  * never overwrites newer data. `query` must be memoized by the caller.
  * `data` is only meaningful once `loading` is false and `error` is null.
+ * `reload` runs the query again, for a change made while the screen has focus.
  */
 export const useFocusQuery = <T,>(query: () => Promise<T>, initial: T) => {
   const { isReloading } = useReload();
@@ -43,5 +44,5 @@ export const useFocusQuery = <T,>(query: () => Promise<T>, initial: T) => {
     if (isReloading) load();
   }, [isReloading, load]);
 
-  return { data, error, loading };
+  return { data, error, loading, reload: load };
 };

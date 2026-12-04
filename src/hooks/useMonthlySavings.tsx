@@ -11,7 +11,7 @@ export const useMonthlySavings = (year: number, month: number) => {
     () => getDailySavings(db, year, month),
     [db, year, month],
   );
-  const { data: daily, error, loading } = useFocusQuery(query, EMPTY);
+  const { data: daily, error, loading, reload } = useFocusQuery(query, EMPTY);
 
   const total = useMemo(() => {
     let sum = 0;
@@ -19,5 +19,5 @@ export const useMonthlySavings = (year: number, month: number) => {
     return sum;
   }, [daily]);
 
-  return { daily, total, error, loading };
+  return { daily, total, error, loading, reload };
 };

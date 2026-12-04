@@ -1,11 +1,13 @@
 import {
   getRecentTransactions,
   parseDateKey,
+  RECENT_TRANSACTIONS_LIMIT,
   toDateKey,
   type Transaction,
 } from "@/db/database";
 import { useFocusQuery } from "@/hooks/useFocusQuery";
 import { capitalizeFirst, formatKroner } from "@/utils/format";
+import { guardedPress } from "@/utils/pressGuard";
 import { router } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback } from "react";
@@ -45,7 +47,9 @@ const groupByDay = (transactions: Transaction[]) => {
 };
 
 const openDay = ({ date }: Transaction) =>
-  router.push({ pathname: "/screens/day", params: { date } });
+  guardedPress(() =>
+    router.push({ pathname: "/screens/day", params: { date } }),
+  );
 
 export const TransactionLog = () => {
   const db = useSQLiteContext();
@@ -54,6 +58,13 @@ export const TransactionLog = () => {
     query,
     NO_TRANSACTIONS,
   );
+
+  // A full result may be cut in the middle of its oldest day, which would
+  // show a wrong day total. That day is left out instead.
+  const isCut = data.length >= RECENT_TRANSACTIONS_LIMIT;
+  const allGroups = groupByDay(data);
+  const groups =
+    isCut && allGroups.length > 1 ? allGroups.slice(0, -1) : allGroups;
 
   return (
     <View className="gap-[8px]">
@@ -66,7 +77,7 @@ export const TransactionLog = () => {
         <MessageCard text="Ingen transaksjoner ennå" />
       ) : (
         <View className="gap-[18px]">
-          {groupByDay(data).map(({ date, items }) => {
+          {groups.map(({ date, items }) => {
             const total = items.reduce((sum, t) => sum + t.amount, 0);
             return (
               <View key={date} className="gap-[8px]">
@@ -82,6 +93,11 @@ export const TransactionLog = () => {
               </View>
             );
           })}
+          {isCut && (
+            <TextP className="text-text-muted text-center">
+              Eldre transaksjoner vises ikke her.
+            </TextP>
+          )}
         </View>
       )}
     </View>
