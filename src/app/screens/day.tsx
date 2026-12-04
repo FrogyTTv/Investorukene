@@ -1,36 +1,52 @@
 import StyledScrollView from "@/components/styledScrollview";
 import { TextH2, TextH4, TextP } from "@/components/textSystem";
-import { getTransactionsForDay, type Transaction } from "@/db/database";
-import { useReload } from "@/hooks/useReload";
+import {
+  getTransactionsForDay,
+  parseDateKey,
+  toDateKey,
+  type Transaction,
+} from "@/db/database";
+import { useFocusQuery } from "@/hooks/useFocusQuery";
 import { formatKroner } from "@/utils/format";
-import { Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { Stack, useLocalSearchParams } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 import { View } from "react-native";
 
+const NO_TRANSACTIONS: Transaction[] = [];
+
 export default function Day() {
-  const { date } = useLocalSearchParams<{ date: string }>();
+  const { date } = useLocalSearchParams<{ date?: string | string[] }>();
+  const parsed = parseDateKey(date);
+
+  // Reached without a valid date, e.g. through a deep link.
+  if (parsed === null) {
+    return (
+      <View className="flex-1 bg-background items-center justify-center px-6">
+        <TextP className="text-text-muted">Fant ikke denne dagen</TextP>
+      </View>
+    );
+  }
+  return <DayContent date={parsed} />;
+}
+
+function DayContent({ date }: { date: Date }) {
   const db = useSQLiteContext();
-  const { isReloading } = useReload();
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const dateKey = toDateKey(date);
+  const query = useCallback(
+    () => getTransactionsForDay(db, dateKey),
+    [db, dateKey],
+  );
+  const { data: transactions, error } = useFocusQuery<Transaction[]>(
+    query,
+    NO_TRANSACTIONS,
+  );
 
-  const load = useCallback(() => {
-    getTransactionsForDay(db, date).then(setTransactions);
-  }, [db, date]);
-
-  useFocusEffect(load);
-
-  useEffect(() => {
-    if (isReloading) load();
-  }, [isReloading, load]);
-
-  const [year, month, day] = date.split("-").map(Number);
-  const parsed = new Date(year, month - 1, day);
-  const title = parsed.toLocaleDateString("nb-NO", {
+  const title = date.toLocaleDateString("nb-NO", {
     day: "numeric",
     month: "long",
   });
-  const fullDate = parsed.toLocaleDateString("nb-NO", {
+  const fullDate = date.toLocaleDateString("nb-NO", {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -53,7 +69,13 @@ export default function Day() {
 
           <View className="gap-[8px]">
             <TextH4>Transaksjoner</TextH4>
-            {transactions.length === 0 ? (
+            {error ? (
+              <View className="bg-surface flex-row items-center h-[61px] px-6 rounded-[17px]">
+                <TextP className="text-red">
+                  Kunne ikke laste transaksjoner
+                </TextP>
+              </View>
+            ) : transactions.length === 0 ? (
               <View className="bg-surface flex-row items-center h-[61px] px-6 rounded-[17px]">
                 <TextP className="text-text-muted">Ingen transaksjoner</TextP>
               </View>

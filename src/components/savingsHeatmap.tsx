@@ -2,9 +2,10 @@ import { toDateKey } from "@/db/database";
 import { useMonthlySavings } from "@/hooks/useMonthlySavings";
 import { formatKroner } from "@/utils/format";
 import * as Haptics from "expo-haptics";
-import { router } from "expo-router";
-import { useRef, useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
 import {
+  AppState,
   TouchableOpacity,
   View,
   type LayoutChangeEvent,
@@ -34,6 +35,23 @@ const buildMonths = (): Month[] => {
   });
 };
 
+const monthKey = ({ year, month }: Month) => `${year}-${month}`;
+
+// mixHex only understands #rrggbb, so anything else falls back to a known colour.
+const HEX_PATTERN = /^#[0-9a-f]{6}$/i;
+const hexOr = (value: unknown, fallback: string) =>
+  typeof value === "string" && HEX_PATTERN.test(value) ? value : fallback;
+
+// Ignores the second tap of a double tap, which would push the day screen twice.
+const PRESS_GUARD_MS = 500;
+let lastDayPress = 0;
+const openDay = (date: string) => {
+  const now = Date.now();
+  if (now - lastDayPress < PRESS_GUARD_MS) return;
+  lastDayPress = now;
+  router.push({ pathname: "/screens/day", params: { date } });
+};
+
 const mixHex = (from: string, to: string, t: number) => {
   const parse = (hex: string) =>
     [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -45,11 +63,16 @@ const mixHex = (from: string, to: string, t: number) => {
 
 const MonthPage = ({ year, month, width }: Month & { width: number }) => {
   const { daily, total } = useMonthlySavings(year, month);
-  const [empty, green, red] = useCSSVariable([
+  const variables = useCSSVariable([
     "--color-background",
     "--color-green",
     "--color-red",
-  ]).map(String);
+    "--color-surface-raised",
+  ]);
+  const empty = hexOr(variables[0], "#ffffff");
+  const green = hexOr(variables[1], "#97d24a");
+  const red = hexOr(variables[2], "#d24a4a");
+  const neutral = hexOr(variables[3], "#d7dbe5");
 
   const today = new Date();
   const isCurrentMonth =
@@ -67,9 +90,13 @@ const MonthPage = ({ year, month, width }: Month & { width: number }) => {
     cells.slice(i * 7, i * 7 + 7),
   );
 
-  const maxAbs = Math.max(1, ...[...daily.values()].map(Math.abs));
-  const colorFor = (value: number) => {
-    if (value === 0) return empty;
+  const maxAbs = Math.max(
+    1,
+    ...[...daily.values()].map(({ total }) => Math.abs(total)),
+  );
+  const colorFor = (value: number, count: number) => {
+    // Transactions that cancel out are still activity, unlike an empty day.
+    if (value === 0) return count > 0 ? neutral : empty;
     // Floor the intensity so small amounts are still visibly red/green.
     const t = 0.3 + 0.7 * Math.min(1, Math.abs(value) / maxAbs);
     return mixHex(empty, value > 0 ? green : red, t);
@@ -107,22 +134,31 @@ const MonthPage = ({ year, month, width }: Month & { width: number }) => {
               }
               const isFuture = isCurrentMonth && day > today.getDate();
               const isToday = isCurrentMonth && day === today.getDate();
-              const date = toDateKey(new Date(year, month, day));
+              const dayDate = new Date(year, month, day);
+              const date = toDateKey(dayDate);
+              const { total: dayTotal, count } = daily.get(day) ?? {
+                total: 0,
+                count: 0,
+              };
+              const dateLabel = dayDate.toLocaleDateString("nb-NO", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+              });
               return (
                 <TouchableOpacity
                   key={d}
                   activeOpacity={0.5}
                   disabled={isFuture}
                   accessibilityRole="button"
-                  accessibilityLabel={date}
-                  onPress={() =>
-                    router.push({
-                      pathname: "/screens/day",
-                      params: { date },
-                    })
+                  accessibilityLabel={
+                    count > 0
+                      ? `${dateLabel}, ${formatKroner(dayTotal)}`
+                      : `${dateLabel}, ingen transaksjoner`
                   }
+                  onPress={() => openDay(date)}
                   className={`flex-1 aspect-square rounded-[10px] ${isFuture ? "opacity-40" : ""}`}
-                  style={{ backgroundColor: colorFor(daily.get(day) ?? 0) }}
+                  style={{ backgroundColor: colorFor(dayTotal, count) }}
                 >
                   {isToday && (
                     <View className="absolute inset-[4px] rounded-[6px] border-2 border-border-strong" />
@@ -138,9 +174,35 @@ const MonthPage = ({ year, month, width }: Month & { width: number }) => {
 };
 
 export const SavingsHeatmap = () => {
-  const [months] = useState(buildMonths);
+  // `page` is state rather than a ref because it seeds the list's
+  // start position whenever the list is remounted.
+  const [{ months, page }, setPager] = useState(() => {
+    const initial = buildMonths();
+    return { months: initial, page: initial.length - 1 };
+  });
   const [width, setWidth] = useState(0);
-  const pageIndex = useRef(months.length - 1);
+  const lastMonth = monthKey(months[months.length - 1]);
+
+  // The app can stay open across a month change, so rebuild the list
+  // whenever the screen is focused or the app returns to the foreground.
+  const refreshMonths = useCallback(() => {
+    setPager((current) => {
+      const next = buildMonths();
+      const currentLast = current.months[current.months.length - 1];
+      return monthKey(next[next.length - 1]) === monthKey(currentLast)
+        ? current
+        : { months: next, page: next.length - 1 };
+    });
+  }, []);
+
+  useFocusEffect(refreshMonths);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") refreshMonths();
+    });
+    return () => subscription.remove();
+  }, [refreshMonths]);
 
   const onLayout = (e: LayoutChangeEvent) => {
     setWidth(e.nativeEvent.layout.width);
@@ -148,8 +210,8 @@ export const SavingsHeatmap = () => {
 
   const onMomentumScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const next = Math.round(e.nativeEvent.contentOffset.x / width);
-    if (next !== pageIndex.current) {
-      pageIndex.current = next;
+    if (next !== page) {
+      setPager((current) => ({ ...current, page: next }));
       Haptics.selectionAsync();
     }
   };
@@ -158,17 +220,20 @@ export const SavingsHeatmap = () => {
     <View onLayout={onLayout}>
       {width > 0 && (
         <FlatList
+          // Remounts on a new width or month list, so the page offset is
+          // recalculated instead of keeping a stale scroll position.
+          key={`${width}-${lastMonth}`}
           data={months}
           horizontal
           pagingEnabled
           showsHorizontalScrollIndicator={false}
-          initialScrollIndex={months.length - 1}
+          initialScrollIndex={page}
           getItemLayout={(_, index) => ({
             length: width,
             offset: width * index,
             index,
           })}
-          keyExtractor={({ year, month }) => `${year}-${month}`}
+          keyExtractor={monthKey}
           renderItem={({ item }) => <MonthPage {...item} width={width} />}
           onMomentumScrollEnd={onMomentumScrollEnd}
           windowSize={3}

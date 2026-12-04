@@ -31,7 +31,7 @@ export default function Home() {
       edges={["left", "right"]}
       className="flex-1 bg-background"
     >
-      <StyledScrollView stickyHeader={false}>
+      <StyledScrollView refreshOffset={insets.top}>
         {/* Bleeds past the scroll padding and under the status bar. */}
         <View
           className="-mx-[24px] bg-surface rounded-b-[27px] pb-[24px]"
@@ -42,16 +42,11 @@ export default function Home() {
           <SavingsHeatmap />
         </View>
         <View className="pt-[18px] pb-[17px] bg-background">
+          {/* TODO: replace the placeholder numbers with real data. */}
           <View className="gap-2">
             <ProgressbarNum title="Kroner samlet" value={15000} total={20000} />
-            <ProgressbarPer title="Kroner samlet" value={5000} total={20000} />
+            <ProgressbarPer title="Andel av mål" value={5000} total={20000} />
           </View>
-          {/* <Button
-            onPress={() => {
-              router.push("/screens/details");
-            }}
-            title="Hello BTN"
-          /> */}
         </View>
       </StyledScrollView>
     </StyledSafeAreaView>

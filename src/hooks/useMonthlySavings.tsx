@@ -1,26 +1,23 @@
-import { getDailySavings } from "@/db/database";
-import { useReload } from "@/hooks/useReload";
-import { useFocusEffect } from "expo-router";
+import { getDailySavings, type DaySavings } from "@/db/database";
+import { useFocusQuery } from "@/hooks/useFocusQuery";
 import { useSQLiteContext } from "expo-sqlite";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useMemo } from "react";
+
+const EMPTY: Map<number, DaySavings> = new Map();
 
 export const useMonthlySavings = (year: number, month: number) => {
   const db = useSQLiteContext();
-  const { isReloading } = useReload();
-  const [daily, setDaily] = useState<Map<number, number>>(() => new Map());
+  const query = useCallback(
+    () => getDailySavings(db, year, month),
+    [db, year, month],
+  );
+  const { data: daily, error } = useFocusQuery(query, EMPTY);
 
-  const load = useCallback(() => {
-    getDailySavings(db, year, month).then(setDaily);
-  }, [db, year, month]);
+  const total = useMemo(() => {
+    let sum = 0;
+    for (const { total } of daily.values()) sum += total;
+    return sum;
+  }, [daily]);
 
-  useFocusEffect(load);
-
-  useEffect(() => {
-    if (isReloading) load();
-  }, [isReloading, load]);
-
-  let total = 0;
-  for (const value of daily.values()) total += value;
-
-  return { daily, total };
+  return { daily, total, error };
 };
