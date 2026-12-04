@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, type MouseEvent } from 'react';
 import { motion } from 'motion/react';
 import { Zap, LayoutGrid, ArrowUpDown, PieChart, CalendarDays, Target, ListChecks, User } from 'lucide-react';
 
@@ -13,11 +13,21 @@ const items = [
   { id: 'profil', label: 'Profil', Icon: User },
 ];
 
-// No hover pill (Kasper). Hover only makes the text white. The selected pill slides (Rare UI spring).
-const selectSpring = { type: 'spring', stiffness: 320, damping: 32, mass: 0.9 } as const;
+// No hover pill (Kasper). Hover only makes the text white (CSS, no re-render).
+// The selected pill glides: 280 ms ease-out, transform only, no spring wobble.
+const glide = { type: 'tween', duration: 0.28, ease: [0.22, 1, 0.36, 1] } as const;
 
-export function Sidebar({ active, onSelect }: { active: string; onSelect: (id: string) => void }) {
-  const [hovered, setHovered] = useState<string | null>(null);
+// Scroll smoothly to the section (no instant jump while the pill moves). No global CSS needed.
+function go(e: MouseEvent<HTMLAnchorElement>, id: string, onSelect: (id: string) => void) {
+  onSelect(id);
+  const target = document.getElementById(id);
+  if (target) {
+    e.preventDefault();
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+export const Sidebar = memo(function Sidebar({ active, onSelect }: { active: string; onSelect: (id: string) => void }) {
 
   return (
     <nav
@@ -26,7 +36,7 @@ export function Sidebar({ active, onSelect }: { active: string; onSelect: (id: s
     >
       <a
         href="#hjem"
-        onClick={() => onSelect('hjem')}
+        onClick={(e) => { onSelect('hjem'); e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
         className="flex items-center gap-3 text-white no-underline lg:border-b lg:border-[#2E3036] lg:px-1.5 lg:pb-5"
       >
         <div
@@ -37,33 +47,33 @@ export function Sidebar({ active, onSelect }: { active: string; onSelect: (id: s
         <span className="text-[22px] font-bold tracking-tight">Saldo.</span>
       </a>
 
-      <ul className="m-0 flex list-none gap-1 overflow-x-auto p-0 [scrollbar-width:none] lg:flex-col lg:overflow-visible" onMouseLeave={() => setHovered(null)}>
+      <ul className="m-0 flex list-none gap-1 overflow-x-auto p-0 [scrollbar-width:none] lg:flex-col lg:overflow-visible">
         {items.map(({ id, label, Icon }) => {
           const isActive = id === active;
           return (
             <li key={id}>
-              <motion.a
+              <a
                 href={`#${id}`}
-                onClick={() => onSelect(id)}
-                onMouseEnter={() => setHovered(id)}
+                onClick={(e) => go(e, id, onSelect)}
                 aria-current={isActive ? 'page' : undefined}
                 className={
                   'relative flex items-center gap-3 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-[15px] font-medium no-underline ' +
-                  (isActive || hovered === id ? 'text-white' : 'text-[#B9BCC6]')
+                  (isActive ? 'text-white' : 'text-[#B9BCC6] hover:text-white')
                 }
               >
                 {isActive && (
                   <motion.span
                     layoutId="nav-pill"
                     className="absolute inset-0 rounded-xl bg-[#2D4FEB]"
-                    transition={selectSpring}
+                    transition={glide}
+                    style={{ willChange: 'transform' }}
                   />
                 )}
                 <span className="relative flex">
                   <Icon size={20} strokeWidth={1.8} aria-hidden />
                 </span>
                 <span className="relative">{label}</span>
-              </motion.a>
+              </a>
             </li>
           );
         })}
@@ -71,4 +81,4 @@ export function Sidebar({ active, onSelect }: { active: string; onSelect: (id: s
 
     </nav>
   );
-}
+});
