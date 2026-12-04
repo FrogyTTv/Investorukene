@@ -14,7 +14,7 @@ export default function App() {
   const [active, setActive] = useState('hjem');
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion="user" transition={{ type: 'spring', stiffness: 700, damping: 30, mass: 0.6 }}>
     <div className="flex min-h-screen flex-col bg-white text-[#191923] lg:flex-row" style={{ fontFamily: "'Mona Sans', Inter, system-ui, sans-serif" }}>
       <Sidebar active={active} onSelect={setActive} />
       <main className="flex min-w-0 flex-1 flex-col lg:ml-[264px]">

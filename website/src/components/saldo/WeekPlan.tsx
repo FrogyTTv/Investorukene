@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
 import { Card, CardTitle } from './Card';
+import { HOVER } from './motion';
 import { DAILY_BUDGET, TODAY_INDEX, WEEK_PLAN } from '../../data';
 
 export function WeekPlan() {
@@ -14,7 +15,7 @@ export function WeekPlan() {
             <motion.li
               key={day}
               whileHover={{ x: 4 }}
-              transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+              transition={HOVER}
               className={'flex items-center gap-3 rounded-[10px] px-2.5 py-1.5 transition-colors ' + (i === TODAY_INDEX ? 'bg-[#EEF3FF] outline-[1.5px] outline-[#2D4FEB] outline-solid' : 'hover:bg-[#F6F8FB]')}
             >
               <span className="flex w-9 items-center gap-1 text-sm font-semibold">
@@ -33,7 +34,7 @@ export function WeekPlan() {
                   initial={{ width: 0 }}
                   whileInView={{ width: `${pct}%` }}
                   viewport={{ once: true }}
-                  transition={{ delay: 0.1 + i * 0.06, type: 'spring', stiffness: 90, damping: 18 }}
+                  transition={{ delay: 0.05 + i * 0.03, type: 'spring', stiffness: 220, damping: 26 }}
                 />
               </div>
               <span className="w-[84px] text-right text-sm tabular-nums">

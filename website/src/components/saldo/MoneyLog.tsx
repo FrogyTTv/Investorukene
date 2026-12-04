@@ -51,14 +51,14 @@ export function MoneyLog() {
             initial={{ opacity: 0, x: -16, height: 0 }}
             animate={{ opacity: 1, x: 0, height: 'auto' }}
             exit={{ opacity: 0, x: 16, height: 0 }}
-            transition={{ type: 'spring', stiffness: 260, damping: 28, delay: i >= 6 ? (i - 6) * 0.05 : 0 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 32, delay: i >= 6 ? (i - 6) * 0.03 : 0 }}
             whileHover="hover"
             className={`${cols} group overflow-hidden border-t border-[#EEF1F4] transition-colors hover:bg-[#F6F8FB]`}
           >
             <span role="cell" className="flex items-center gap-3 px-4 py-3.5 sm:px-6">
               <motion.span
                 variants={{ hover: { scale: 1.12, rotate: -6 } }}
-                transition={{ type: 'spring', stiffness: 400, damping: 15 }}
+                transition={{ type: 'spring', stiffness: 700, damping: 30, mass: 0.6 }}
                 className={`flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold text-[#1C1D21] transition-colors ${r.amount > 0 ? 'bg-[#97D24A]' : 'bg-[#D6E1FC] group-hover:bg-[#2D4FEB] group-hover:text-white'}`}
               >
                 {r.name[0]}

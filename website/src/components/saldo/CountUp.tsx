@@ -10,7 +10,7 @@ export function CountUp({ to, suffix = '' }: { to: number; suffix?: string }) {
     if (!inView || !ref.current) return;
     const el = ref.current;
     const controls = animate(0, to, {
-      duration: 1.1,
+      duration: 0.6,
       ease: [0.16, 1, 0.3, 1],
       onUpdate: (v) => (el.textContent = Math.round(v).toLocaleString('nb-NO') + suffix),
     });

@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
 import { Card, CardTitle } from './Card';
+import { HOVER } from './motion';
 
 const goal = 20000;
 const saved = 15000;
@@ -23,7 +24,7 @@ export function SavingsGoal() {
           initial={{ left: '0%', opacity: 0 }}
           whileInView={{ left: `${pct}%`, opacity: 1 }}
           viewport={{ once: true }}
-          transition={{ type: 'spring', stiffness: 60, damping: 18 }}
+          transition={{ type: 'spring', stiffness: 140, damping: 22 }}
         >
           {pct} % samlet ▾
         </motion.div>
@@ -33,7 +34,7 @@ export function SavingsGoal() {
             initial={{ width: 0 }}
             whileInView={{ width: `${pct}%` }}
             viewport={{ once: true }}
-            transition={{ type: 'spring', stiffness: 60, damping: 18 }}
+            transition={{ type: 'spring', stiffness: 140, damping: 22 }}
           >
             <motion.span
               className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/40 to-transparent"
@@ -45,7 +46,7 @@ export function SavingsGoal() {
       </div>
       <div className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(130px,1fr))] gap-4">
         {facts.map(([k, v], i) => (
-          <motion.div key={k} initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 + i * 0.06 }} whileHover={{ y: -2 }} className="rounded-xl p-2 -m-2 transition-colors hover:bg-[#F6F8FB]">
+          <motion.div key={k} initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0, transition: { delay: 0.08 + i * 0.04 } }} viewport={{ once: true }} transition={HOVER} whileHover={{ y: -2 }} className="rounded-xl p-2 -m-2 transition-colors hover:bg-[#F6F8FB]">
             <div className="text-[13px] text-[#5A6752]">{k}</div>
             <div className="text-[21px] font-bold">{v}</div>
           </motion.div>

@@ -35,9 +35,9 @@ export function BalanceChart() {
         </g>
         <motion.path
           d="M40 20 L95 46 L150 62 L210 177" fill="none" stroke="#2D4FEB" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round"
-          initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 1.1, ease: 'easeInOut' }}
+          initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
         />
-        <motion.g initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 1, duration: 0.4 }}>
+        <motion.g initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 0.45, duration: 0.25 }}>
           <path d="M210 177 L560 200" fill="none" stroke="#2D4FEB" strokeWidth="2" strokeDasharray="6 6" />
           <circle cx="210" cy="177" r="6" fill="#2D4FEB" stroke="#fff" strokeWidth="2" />
           <rect x="222" y="148" width="74" height="24" rx="12" fill="#1C1D21" />
@@ -46,12 +46,12 @@ export function BalanceChart() {
         {POINTS.map((pt, i) => (
           <g key={i} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} className="cursor-pointer">
             <circle cx={pt.x} cy={pt.y} r="16" fill="transparent" />
-            <motion.circle cx={pt.x} cy={pt.y} fill="#2D4FEB" stroke="#fff" strokeWidth="2" initial={{ r: 0 }} animate={{ r: hover === i ? 7 : 4 }} transition={{ type: 'spring', stiffness: 500, damping: 20 }} />
+            <motion.circle cx={pt.x} cy={pt.y} fill="#2D4FEB" stroke="#fff" strokeWidth="2" initial={{ r: 0 }} animate={{ r: hover === i ? 7 : 4 }} transition={{ type: 'spring', stiffness: 700, damping: 30 }} />
           </g>
         ))}
         <AnimatePresence>
           {p && (
-            <motion.g key={p.day} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: 0.15 }} pointerEvents="none">
+            <motion.g key={p.day} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: 0.1 }} pointerEvents="none">
               <line x1={p.x} y1={p.y} x2={p.x} y2="200" stroke="#2D4FEB" strokeOpacity="0.3" strokeDasharray="3 3" />
               <rect x={p.x + 12} y={p.y - 2} width="92" height="38" rx="10" fill="#1C1D21" />
               <text x={p.x + 22} y={p.y + 14} fontSize="11" fill="#B9BCC6">{p.day}</text>

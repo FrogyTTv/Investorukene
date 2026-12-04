@@ -6,13 +6,13 @@ export function Card({ id, className = '', children }: { id?: string; className?
     <motion.section
       id={id}
       className={
-        'box-border min-w-0 rounded-[20px] border border-[#E6E9EE] bg-white p-4 transition-[border-color] duration-300 hover:border-[#D6E1FC] sm:p-6 ' +
+        'box-border min-w-0 rounded-[20px] border border-[#E6E9EE] bg-white p-4 transition-[border-color] duration-150 hover:border-[#D6E1FC] sm:p-6 ' +
         className
       }
       initial={{ opacity: 0, y: 28, scale: 0.985 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, amount: 0.15 }}
-      transition={{ type: 'spring', stiffness: 110, damping: 20 }}
+      transition={{ type: 'spring', stiffness: 280, damping: 28 }}
     >
       {children}
     </motion.section>

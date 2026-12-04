@@ -2,6 +2,7 @@ import { motion } from 'motion/react';
 import { ChevronRight, Clock, Receipt, TrendingUp, Wallet } from 'lucide-react';
 import { Card, CardTitle } from './Card';
 import { CountUp } from './CountUp';
+import { HOVER } from './motion';
 
 const stats = [
   { href: '#saldo', value: 300, suffix: ' kr', label: 'Saldo nå', Icon: Wallet, bg: 'bg-[#2D4FEB]', fg: 'text-white' },
@@ -20,17 +21,17 @@ export function Overview() {
             key={label}
             href={href}
             initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.15 + i * 0.07, type: 'spring', stiffness: 160, damping: 18 }}
+            animate={{ opacity: 1, y: 0, transition: { delay: 0.05 + i * 0.04, type: 'spring', stiffness: 300, damping: 24 } }}
+            transition={HOVER}
             whileHover="hover"
             whileTap={{ scale: 0.98 }}
             variants={{ hover: { y: -4 } }}
-            className="flex items-center gap-3.5 rounded-[14px] border border-transparent bg-[#F6F8FB] px-3.5 py-3 text-inherit no-underline transition-[background-color,border-color] duration-200 hover:border-[#D6E1FC] hover:bg-white"
+            className="flex items-center gap-3.5 rounded-[14px] border border-transparent bg-[#F6F8FB] px-3.5 py-3 text-inherit no-underline transition-[background-color,border-color] duration-150 hover:border-[#D6E1FC] hover:bg-white"
           >
             <motion.span
               className={`flex size-[42px] shrink-0 items-center justify-center rounded-full ${bg} ${fg}`}
               variants={{ hover: { scale: 1.12, rotate: -8 } }}
-              transition={{ type: 'spring', stiffness: 400, damping: 14 }}
+              transition={HOVER}
             >
               <Icon size={20} aria-hidden />
             </motion.span>
@@ -38,7 +39,7 @@ export function Overview() {
               <span className="block text-[21px] font-bold tabular-nums"><CountUp to={value} suffix={suffix} /></span>
               <span className="text-[13px] text-[#5A6752]">{label}</span>
             </span>
-            <motion.span variants={{ hover: { x: 4 } }} transition={{ type: 'spring', stiffness: 400, damping: 18 }} className="flex">
+            <motion.span variants={{ hover: { x: 4 } }} transition={HOVER} className="flex">
               <ChevronRight size={18} aria-hidden />
             </motion.span>
           </motion.a>

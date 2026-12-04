@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import { LiquidTooltip } from '../rareui/liquid-tooltip';
 import { Card, CardTitle } from './Card';
+import { HOVER } from './motion';
 import { TODAY, dayValue, type Heat } from '../../data';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -75,14 +76,14 @@ export function Heatmap() {
                 className="flex flex-1 flex-col gap-[2px]"
                 initial={{ opacity: 0, scale: 0.6 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: w * 0.012, type: 'spring', stiffness: 260, damping: 20 }}
+                transition={{ delay: w * 0.005, type: 'spring', stiffness: 420, damping: 26 }}
               >
                 {days.map((d) =>
                   d.inYear ? (
                     <LiquidTooltip key={d.key} className="block w-full" text={`${d.date.getDate()}.${d.date.getMonth() + 1}: ${label(d.v)}`}>
                       <motion.span
                         whileHover={{ scale: 1.6, zIndex: 10, borderRadius: 4 }}
-                        transition={{ type: 'spring', stiffness: 500, damping: 20 }}
+                        transition={HOVER}
                         className="relative block aspect-square w-full cursor-pointer rounded-[2px]"
                         style={{
                           background: color(d.v),
@@ -108,7 +109,7 @@ export function Heatmap() {
         <span className="flex items-center gap-1">
           Minus
           {SCALE.map((c, i) => (
-            <motion.span key={c} className="size-[13px] rounded-[3px]" style={{ background: c }} initial={{ scale: 0 }} whileInView={{ scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.4 + i * 0.05, type: 'spring', stiffness: 400, damping: 15 }} whileHover={{ scale: 1.4 }} />
+            <motion.span key={c} className="size-[13px] rounded-[3px]" style={{ background: c }} initial={{ scale: 0 }} whileInView={{ scale: 1, transition: { delay: 0.15 + i * 0.03, type: 'spring', stiffness: 500, damping: 20 } }} viewport={{ once: true }} transition={HOVER} whileHover={{ scale: 1.4 }} />
           ))}
           Pluss
         </span>

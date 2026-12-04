@@ -6,7 +6,7 @@ export function Banner() {
     <motion.div
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ type: 'spring', stiffness: 140, damping: 18 }}
+      transition={{ type: 'spring', stiffness: 300, damping: 26 }}
       className="flex flex-wrap items-center gap-[18px] rounded-[18px] bg-[#D6E1FC] px-[22px] py-4"
     >
       <motion.div
