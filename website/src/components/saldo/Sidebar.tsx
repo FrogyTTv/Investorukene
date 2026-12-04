@@ -1,4 +1,4 @@
-import { memo, type MouseEvent } from 'react';
+import { memo } from 'react';
 import { motion } from 'motion/react';
 import { Zap, LayoutGrid, ArrowUpDown, PieChart, CalendarDays, Target, ListChecks, User } from 'lucide-react';
 
@@ -17,17 +17,7 @@ const items = [
 // The selected pill glides: 280 ms ease-out, transform only, no spring wobble.
 const glide = { type: 'tween', duration: 0.28, ease: [0.22, 1, 0.36, 1] } as const;
 
-// Scroll smoothly to the section (no instant jump while the pill moves). No global CSS needed.
-function go(e: MouseEvent<HTMLAnchorElement>, id: string, onSelect: (id: string) => void) {
-  onSelect(id);
-  const target = document.getElementById(id);
-  if (target) {
-    e.preventDefault();
-    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-}
-
-export const Sidebar = memo(function Sidebar({ active, onSelect }: { active: string; onSelect: (id: string) => void }) {
+export const Sidebar = memo(function Sidebar({ active }: { active: string }) {
 
   return (
     <nav
@@ -36,7 +26,6 @@ export const Sidebar = memo(function Sidebar({ active, onSelect }: { active: str
     >
       <a
         href="#hjem"
-        onClick={(e) => { onSelect('hjem'); e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
         className="flex items-center gap-3 text-white no-underline lg:border-b lg:border-[#2E3036] lg:px-1.5 lg:pb-5"
       >
         <div
@@ -54,7 +43,6 @@ export const Sidebar = memo(function Sidebar({ active, onSelect }: { active: str
             <li key={id}>
               <a
                 href={`#${id}`}
-                onClick={(e) => go(e, id, onSelect)}
                 aria-current={isActive ? 'page' : undefined}
                 className={
                   'relative flex items-center gap-3 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-[15px] font-medium no-underline ' +

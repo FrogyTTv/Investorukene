@@ -2,10 +2,10 @@ import { ChevronRight, Clock, Receipt, TrendingUp, Wallet } from 'lucide-react';
 import { Card, CardTitle } from './Card';
 
 const stats = [
-  { href: '#saldo', value: '300 kr', label: 'Saldo nå', Icon: Wallet, bg: 'bg-[#2D4FEB]', fg: 'text-white' },
+  { href: '#budsjett', value: '300 kr', label: 'Saldo nå', Icon: Wallet, bg: 'bg-[#2D4FEB]', fg: 'text-white' },
   { href: '#sparemal', value: '467 kr', label: 'Spart i desember', Icon: TrendingUp, bg: 'bg-[#97D24A]', fg: 'text-[#1C1D21]' },
   { href: '#faste-utgifter', value: '1 249 kr', label: 'Faste utgifter / mnd', Icon: Receipt, bg: 'bg-[#1C1D21]', fg: 'text-white' },
-  { href: '#lonn', value: '12 dager', label: 'Til lønning', Icon: Clock, bg: 'bg-[#D6E1FC]', fg: 'text-[#2D4FEB]' },
+  { href: '#budsjett', value: '12 dager', label: 'Til lønning', Icon: Clock, bg: 'bg-[#D6E1FC]', fg: 'text-[#2D4FEB]' },
 ];
 
 export function Overview() {

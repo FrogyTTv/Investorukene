@@ -16,7 +16,7 @@ export function MoneyLog() {
   const rows = period === 'uke' ? WEEK_LOG : MONTH_LOG;
 
   return (
-    <section id="aktivitet" className="overflow-hidden rounded-[20px] border border-[#E6E9EE] bg-white">
+    <section className="overflow-hidden rounded-[20px] border border-[#E6E9EE] bg-white">
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5">
         <div className="flex items-center gap-2.5">
           <h2 className="m-0 text-xl font-bold">Pengelogg</h2>

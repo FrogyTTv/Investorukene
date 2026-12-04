@@ -7,6 +7,7 @@ export function TopBar({ onAdd }: { onAdd: () => void }) {
     <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E6E9EE] px-4 py-3.5 lg:px-9 lg:py-5">
       <motion.button
         type="button"
+        onClick={() => { window.location.hash = 'kom-i-gang'; }}
         whileHover={{ scale: 1.04 }}
         whileTap={{ scale: 0.97 }}
         transition={{ duration: 0.12, ease: 'easeOut' }}

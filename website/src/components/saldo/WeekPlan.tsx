@@ -3,7 +3,7 @@ import { DAILY_BUDGET, TODAY_INDEX, WEEK_PLAN } from '../../data';
 
 export function WeekPlan() {
   return (
-    <Card id="ukeplan" className="flex-[1_1_300px]">
+    <Card className="flex-[1_1_300px]">
       <CardTitle right={<span className="text-[13px] text-[#5A6752]">{DAILY_BUDGET} kr per dag</span>}>Ukeplan</CardTitle>
       <ul className="m-0 mt-3 flex list-none flex-col gap-1 p-0">
         {WEEK_PLAN.map(({ day, spent }, i) => {

@@ -14,7 +14,7 @@ const facts = [
 
 export function SavingsGoal() {
   return (
-    <Card id="sparemal">
+    <Card>
       <CardTitle right={<span className="text-[15px] font-semibold">15 000 / 20 000 kr</span>}>Sparemål: Ny PC</CardTitle>
       <div className="relative mt-4 pt-[30px]">
         <div className="absolute top-0 -translate-x-1/2 text-sm font-bold whitespace-nowrap" style={{ left: `${pct}%` }}>
