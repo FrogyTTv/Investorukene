@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
-import { Zap, LayoutGrid, ArrowUpDown, PieChart, CalendarDays, Target, ListChecks, User, ArrowRight } from 'lucide-react';
+import { Zap, LayoutGrid, ArrowUpDown, PieChart, CalendarDays, Target, ListChecks, User } from 'lucide-react';
 
 const items = [
   { id: 'kom-i-gang', label: 'Kom i gang', Icon: Zap },
@@ -79,21 +79,6 @@ export function Sidebar({ active, onSelect }: { active: string; onSelect: (id: s
         })}
       </ul>
 
-      <div className="mt-auto hidden flex-col gap-1 rounded-2xl border border-[#33353C] bg-[#26272D] p-[18px] lg:flex">
-        <div className="mb-2 text-base font-bold">Kommer snart</div>
-        {['Bankimport', 'Endring fra forrige uke'].map((t) => (
-          <motion.div
-            key={t}
-            whileHover="hover"
-            className="-mx-2 flex cursor-default items-center justify-between rounded-lg px-2 py-1.5 text-sm text-[#B9BCC6] transition-colors hover:bg-[#2E3036] hover:text-white"
-          >
-            {t}
-            <motion.span variants={{ hover: { x: 4 } }} transition={{ type: 'spring', stiffness: 900, damping: 45, mass: 0.5 }} className="flex">
-              <ArrowRight size={16} aria-hidden />
-            </motion.span>
-          </motion.div>
-        ))}
-      </div>
     </nav>
   );
 }
