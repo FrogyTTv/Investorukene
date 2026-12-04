@@ -5,7 +5,7 @@ export function Card({ id, className = '', children }: { id?: string; className?
   return (
     <section
       id={id}
-      className={'box-border min-w-0 rounded-[20px] border border-[#E6E9EE] bg-white p-4 transition-colors duration-100 hover:border-[#D6E1FC] sm:p-6 ' + className}
+      className={'box-border min-w-0 rounded-[20px] border border-[#E6E9EE] bg-white p-4 sm:p-6 ' + className}
     >
       {children}
     </section>

@@ -17,16 +17,16 @@ export function Overview() {
           <a
             key={label}
             href={href}
-            className="group flex items-center gap-3.5 rounded-[14px] border border-transparent bg-[#F6F8FB] px-3.5 py-3 text-inherit no-underline transition duration-100 ease-out hover:-translate-y-1 hover:border-[#D6E1FC] hover:bg-white active:scale-[0.98]"
+            className="group flex items-center gap-3.5 rounded-[14px] bg-[#F6F8FB] px-3.5 py-3 text-inherit no-underline transition-colors duration-100 hover:bg-[#EEF1F4] active:bg-[#E6EAF0] focus-visible:outline-2 focus-visible:outline-[#2D4FEB]"
           >
-            <span className={`flex size-[42px] shrink-0 items-center justify-center rounded-full transition-transform duration-100 ease-out group-hover:-rotate-6 group-hover:scale-110 ${bg} ${fg}`}>
+            <span className={`flex size-[42px] shrink-0 items-center justify-center rounded-full ${bg} ${fg}`}>
               <Icon size={20} aria-hidden />
             </span>
             <span className="flex-1">
               <span className="block text-[21px] font-bold tabular-nums">{value}</span>
               <span className="text-[13px] text-[#5A6752]">{label}</span>
             </span>
-            <ChevronRight size={18} aria-hidden className="transition-transform duration-100 ease-out group-hover:translate-x-1" />
+            <ChevronRight size={18} aria-hidden className="text-[#5A6752] transition duration-100 ease-out group-hover:translate-x-0.5 group-hover:text-[#2D4FEB]" />
           </a>
         ))}
       </div>
