@@ -53,6 +53,10 @@ export default function RootLayout() {
                   name="screens/day"
                   options={{ title: "Dag", headerBackTitle: "Tilbake" }}
                 />
+                <Stack.Screen
+                  name="screens/register"
+                  options={{ headerShown: false }}
+                />
               </Stack>
             </ThemeProvider>
           </SafeAreaListener>

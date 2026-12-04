@@ -3,7 +3,7 @@ import { useMonthlySavings } from "@/hooks/useMonthlySavings";
 import { formatKroner } from "@/utils/format";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import {
   TouchableOpacity,
   View,
@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { FlatList } from "react-native-gesture-handler";
 import { useCSSVariable } from "uniwind";
-import { TextH2, TextP, TextPS } from "./textSystem";
+import { TextP, TextPS } from "./textSystem";
 
 const WEEKDAYS = ["M", "T", "O", "T", "F", "L", "S"];
 const MONTHS_BACK = 36;
@@ -44,7 +44,7 @@ const mixHex = (from: string, to: string, t: number) => {
 };
 
 const MonthPage = ({ year, month, width }: Month & { width: number }) => {
-  const { daily, total } = useMonthlySavings(year, month);
+  const { daily } = useMonthlySavings(year, month);
   const [empty, green, red] = useCSSVariable([
     "--color-background",
     "--color-green",
@@ -75,22 +75,8 @@ const MonthPage = ({ year, month, width }: Month & { width: number }) => {
     return mixHex(empty, value > 0 ? green : red, t);
   };
 
-  const monthName = new Date(year, month, 1).toLocaleDateString("nb-NO", {
-    month: "long",
-  });
-
   return (
     <View style={{ width }} className="px-[24px]">
-      <View className="pb-[17px]">
-        <TextH2 className="capitalize">{monthName}</TextH2>
-        <View className="flex-row justify-between">
-          <TextP className="text-text-muted">{year}</TextP>
-          <TextP className={total < 0 ? "text-red" : "text-text"}>
-            {formatKroner(total)}
-          </TextP>
-        </View>
-      </View>
-
       <View className="gap-[6px]">
         <View className="flex-row gap-[6px]">
           {WEEKDAYS.map((label, i) => (
@@ -137,19 +123,37 @@ const MonthPage = ({ year, month, width }: Month & { width: number }) => {
   );
 };
 
+const MonthSummary = ({ year, month }: Month) => {
+  const { total } = useMonthlySavings(year, month);
+  const monthName = new Date(year, month, 1).toLocaleDateString("nb-NO", {
+    month: "long",
+    year: year === new Date().getFullYear() ? undefined : "numeric",
+  });
+
+  return (
+    <View className="flex-row justify-between px-[24px] pt-[12px]">
+      <TextP className="text-text-muted capitalize">{monthName}</TextP>
+      <TextP className={total < 0 ? "text-red" : "text-text"}>
+        {formatKroner(total)}
+      </TextP>
+    </View>
+  );
+};
+
 export const SavingsHeatmap = () => {
   const [months] = useState(buildMonths);
   const [width, setWidth] = useState(0);
-  const pageIndex = useRef(months.length - 1);
+  const [pageIndex, setPageIndex] = useState(months.length - 1);
 
   const onLayout = (e: LayoutChangeEvent) => {
     setWidth(e.nativeEvent.layout.width);
   };
 
-  const onMomentumScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+  // Switches the summary as soon as a swipe passes the halfway point.
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const next = Math.round(e.nativeEvent.contentOffset.x / width);
-    if (next !== pageIndex.current) {
-      pageIndex.current = next;
+    if (next !== pageIndex && next >= 0 && next < months.length) {
+      setPageIndex(next);
       Haptics.selectionAsync();
     }
   };
@@ -170,11 +174,13 @@ export const SavingsHeatmap = () => {
           })}
           keyExtractor={({ year, month }) => `${year}-${month}`}
           renderItem={({ item }) => <MonthPage {...item} width={width} />}
-          onMomentumScrollEnd={onMomentumScrollEnd}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
           windowSize={3}
           initialNumToRender={1}
         />
       )}
+      <MonthSummary {...months[pageIndex]} />
     </View>
   );
 };
