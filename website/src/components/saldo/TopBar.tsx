@@ -28,7 +28,7 @@ export function TopBar({ onAdd }: { onAdd: () => void }) {
           <span className="sr-only">Søk</span>
           <input type="search" placeholder="Søk i kjøp" className="w-full border-0 bg-transparent text-sm text-[#191923] outline-none sm:w-40" />
         </label>
-        <LiquidButton className="p-0" backgroundColor="bg-[#1C1D21]" textColor="text-white" onClick={onAdd}>
+        <LiquidButton flat className="p-0" backgroundColor="bg-[#1C1D21]" textColor="text-white" onClick={onAdd}>
           <Plus size={18} strokeWidth={2.2} aria-hidden />
           Registrer kjøp
         </LiquidButton>

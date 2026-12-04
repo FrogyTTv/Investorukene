@@ -1,6 +1,6 @@
 'use client';
 // From RareUI (https://rareui.in, now ShitUI https://shitui.in) by Swapnil Kalambe.
-// MIT + Commons Clause + Attribution. Copied from the shadcn registry, import path changed only.
+// MIT + Commons Clause + Attribution. Copied from the shadcn registry, import path changed; Saldo added the flat prop.
 
 import React, { useRef, useId, useState } from 'react';
 import {
@@ -25,6 +25,8 @@ export interface LiquidButtonProps extends HTMLMotionProps<'button'> {
   backgroundColor?: string;
   textColor?: string;
   isDripping?: boolean;
+  /** Saldo: flat look, no glossy highlight or inner shadow. */
+  flat?: boolean;
 }
 
 export default function LiquidButton({
@@ -34,6 +36,7 @@ export default function LiquidButton({
   backgroundColor = 'bg-black dark:bg-orange-400',
   textColor = 'text-white dark:text-neutral-50',
   isDripping = false,
+  flat = false,
   onClick,
   ...props
 }: LiquidButtonProps) {
@@ -154,7 +157,7 @@ export default function LiquidButton({
           <div
             className={cn(
               'relative z-10 flex min-h-[46px] min-w-[144px] items-center justify-center rounded-lg px-7 py-2.5 transition-colors duration-200 overflow-hidden',
-              'shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.7),inset_0_-2px_4px_rgba(0,0,0,0.12),0_4px_12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.85),inset_0_-2px_5px_rgba(0,0,0,0.25),0_6px_18px_rgba(0,0,0,0.5)]',
+              !flat && 'shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.7),inset_0_-2px_4px_rgba(0,0,0,0.12),0_4px_12px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.85),inset_0_-2px_5px_rgba(0,0,0,0.25),0_6px_18px_rgba(0,0,0,0.5)]',
               backgroundColor
             )}
           >
@@ -164,7 +167,9 @@ export default function LiquidButton({
             </span>
 
             {/* Glossy Liquid Specular Sheen (Curved meniscus highlight) */}
-            <div className="pointer-events-none absolute inset-x-3 top-0.5 h-[38%] rounded-t-full bg-gradient-to-b from-white/35 via-white/10 to-transparent dark:from-white/45 dark:via-white/15" />
+            {!flat && (
+              <div className="pointer-events-none absolute inset-x-3 top-0.5 h-[38%] rounded-t-full bg-gradient-to-b from-white/35 via-white/10 to-transparent dark:from-white/45 dark:via-white/15" />
+            )}
           </div>
 
           {/* Curated Snappy Liquid Droplets */}
