@@ -13,7 +13,7 @@ const items = [
   { id: 'profil', label: 'Profil', Icon: User },
 ];
 
-// One hover effect per item: an instant grey pill. Only the selected pill slides (Rare UI spring).
+// No hover pill (Kasper). Hover only makes the text white. The selected pill slides (Rare UI spring).
 const selectSpring = { type: 'spring', stiffness: 320, damping: 32, mass: 0.9 } as const;
 
 export function Sidebar({ active, onSelect }: { active: string; onSelect: (id: string) => void }) {
@@ -52,9 +52,6 @@ export function Sidebar({ active, onSelect }: { active: string; onSelect: (id: s
                   (isActive || hovered === id ? 'text-white' : 'text-[#B9BCC6]')
                 }
               >
-                {hovered === id && !isActive && (
-                  <span className="absolute inset-0 rounded-xl bg-[#2A2B31]" />
-                )}
                 {isActive && (
                   <motion.span
                     layoutId="nav-pill"
