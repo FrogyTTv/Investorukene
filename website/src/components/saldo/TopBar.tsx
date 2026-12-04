@@ -1,0 +1,34 @@
+import { ChevronDown, Plus, Search } from 'lucide-react';
+import LiquidButton from '../rareui/liquid-button';
+
+export function TopBar({ onAdd }: { onAdd: () => void }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E6E9EE] px-4 py-3.5 lg:px-9 lg:py-5">
+      <button
+        type="button"
+        className="flex min-h-12 cursor-pointer items-center gap-3 rounded-full border border-[#E1E5EB] bg-white py-1.5 pr-[18px] pl-1.5 text-[15px] font-semibold text-[#191923]"
+      >
+        <span
+          className="flex size-9 items-center justify-center rounded-full"
+          style={{ background: 'conic-gradient(#2D4FEB 0 60%, #D6E1FC 60% 100%)' }}
+        >
+          <span className="flex size-7 items-center justify-center rounded-full bg-white text-[10px] font-bold text-[#2D4FEB]">60%</span>
+        </span>
+        Kom i gang – 3 av 5 steg
+        <ChevronDown size={16} aria-hidden />
+      </button>
+
+      <div className="flex w-full items-center gap-3 sm:w-auto">
+        <label className="flex min-h-[46px] flex-1 items-center gap-2 rounded-xl border border-[#E1E5EB] px-3.5 text-sm text-[#5A6752] sm:flex-none">
+          <Search size={18} aria-hidden />
+          <span className="sr-only">Søk</span>
+          <input type="search" placeholder="Søk i kjøp" className="w-full border-0 bg-transparent text-sm text-[#191923] outline-none sm:w-40" />
+        </label>
+        <LiquidButton className="p-0" backgroundColor="bg-[#1C1D21]" textColor="text-white" onClick={onAdd}>
+          <Plus size={18} strokeWidth={2.2} aria-hidden />
+          Registrer kjøp
+        </LiquidButton>
+      </div>
+    </div>
+  );
+}

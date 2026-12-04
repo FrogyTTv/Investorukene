@@ -1,0 +1,2 @@
+/* Only loads Tailwind. All styles live inside the components. */
+@import "tailwindcss";

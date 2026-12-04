@@ -1,0 +1,17 @@
+import { CalendarDays } from 'lucide-react';
+
+export function Banner() {
+  return (
+    <div className="flex flex-wrap items-center gap-[18px] rounded-[18px] bg-[#D6E1FC] px-[22px] py-4">
+      <div className="flex size-[52px] shrink-0 items-center justify-center rounded-full bg-[#2D4FEB] text-white">
+        <CalendarDays size={24} aria-hidden />
+      </div>
+      <p className="m-0 min-w-[220px] flex-1 text-base font-medium sm:text-lg">
+        Lønn kommer om <b>12 dager</b>. Du ligger 467 kr foran planen denne måneden.
+      </p>
+      <a href="#ukeplan" className="rounded-full bg-[#1C1D21] px-[18px] py-2.5 text-sm font-semibold text-white no-underline hover:bg-black">
+        Se ukeplanen
+      </a>
+    </div>
+  );
+}
