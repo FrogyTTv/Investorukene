@@ -6,7 +6,7 @@ import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { SymbolView } from "expo-symbols";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useCSSVariable, withUniwind } from "uniwind";
@@ -21,16 +21,25 @@ export default function Register() {
   const [digits, setDigits] = useState("");
   const [isWithdrawal, setIsWithdrawal] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  // Set synchronously, so a second tap is ignored before the next render.
+  const savingRef = useRef(false);
   const textColor = String(useCSSVariable("--color-text"));
 
-  const today = new Date();
-  const { total } = useMonthlySavings(today.getFullYear(), today.getMonth());
+  // Kept in state so the date shown is also the date that is saved.
+  const [today] = useState(() => new Date());
+  const { total, error, loading } = useMonthlySavings(
+    today.getFullYear(),
+    today.getMonth(),
+  );
   const monthName = today.toLocaleDateString("nb-NO", { month: "long" });
-  const dateLabel = today.toLocaleDateString("nb-NO", {
+  const dateText = today.toLocaleDateString("nb-NO", {
     weekday: "long",
     day: "numeric",
     month: "long",
   });
+  // Only the first letter: Norwegian month names are lower case.
+  const dateLabel = dateText.charAt(0).toUpperCase() + dateText.slice(1);
 
   const amount = Number(digits || "0");
   const signedAmount = isWithdrawal ? -amount : amount;
@@ -43,14 +52,26 @@ export default function Register() {
     }
     setDigits((d) => {
       const next = (d + key).replace(/^0+/, "");
-      return next.length > MAX_DIGITS ? d : next;
+      // Keeps the digits that fit, so "00" still adds one zero at the limit.
+      return next.slice(0, MAX_DIGITS);
     });
   };
 
   const save = async () => {
-    if (amount === 0 || saving) return;
+    if (amount === 0 || savingRef.current) return;
+    savingRef.current = true;
     setSaving(true);
-    await addTransaction(db, signedAmount);
+    setSaveFailed(false);
+    try {
+      await addTransaction(db, signedAmount, today);
+    } catch (e) {
+      console.warn("Could not save the transaction", e);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      setSaveFailed(true);
+      savingRef.current = false;
+      setSaving(false);
+      return;
+    }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     router.back();
   };
@@ -85,11 +106,13 @@ export default function Register() {
 
       <View className="flex-row gap-2 px-[24px] py-[14px] border-y border-border">
         <TextP className="text-text-muted">Dato:</TextP>
-        <TextP className="font-medium capitalize">{dateLabel}</TextP>
+        <TextP className="font-medium">{dateLabel}</TextP>
       </View>
 
       <View className="flex-1 items-center justify-center gap-2 px-[24px]">
         <TextH1
+          numberOfLines={1}
+          adjustsFontSizeToFit
           className={isWithdrawal && amount > 0 ? "text-red" : "text-text"}
         >
           {isWithdrawal && amount > 0 ? "−" : ""}
@@ -122,7 +145,9 @@ export default function Register() {
         <View className="flex-row items-center gap-3 py-[8px]">
           <View className="w-[40px] aspect-square rounded-full bg-brand" />
           <View className="flex-1">
-            <TextP className="font-medium">{formatKroner(total)}</TextP>
+            <TextP className="font-medium">
+              {loading || error ? "–" : formatKroner(total)}
+            </TextP>
             <TextPS className="text-text-muted">Spart i {monthName}</TextPS>
           </View>
           <TouchableOpacity
@@ -161,8 +186,14 @@ export default function Register() {
           ))}
         </View>
 
+        {saveFailed && (
+          <TextPS className="text-red text-center">
+            Kunne ikke lagre. Prøv igjen.
+          </TextPS>
+        )}
         <TouchableOpacity
           activeOpacity={0.8}
+          accessibilityRole="button"
           disabled={amount === 0 || saving}
           onPress={save}
           className={`bg-brand rounded-full h-[51px] items-center justify-center mt-[8px] mb-[10px] ${amount === 0 ? "opacity-40" : ""}`}

@@ -6,10 +6,27 @@ type TextSlotProps = PropsWithChildren<{
   style?: StyleProp<TextStyle>;
 }>;
 
-export const TextH1 = ({ children, className = "", style }: TextSlotProps) => {
+type TextH1Props = TextSlotProps & {
+  numberOfLines?: number;
+  /** Shrinks the text to fit its lines (iOS and Android). */
+  adjustsFontSizeToFit?: boolean;
+};
+
+export const TextH1 = ({
+  children,
+  className = "",
+  style,
+  numberOfLines,
+  adjustsFontSizeToFit,
+}: TextH1Props) => {
   // Gigantic Title
   return (
-    <Text className={`text-[64px] text-text font-bold ${className}`} style={style}>
+    <Text
+      className={`text-[64px] text-text font-bold ${className}`}
+      style={style}
+      numberOfLines={numberOfLines}
+      adjustsFontSizeToFit={adjustsFontSizeToFit}
+    >
       {children}
     </Text>
   );
