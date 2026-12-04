@@ -143,7 +143,7 @@ export default function LiquidButton({
         className={cn(
           'group relative inline-flex cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent p-0 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2'
         )}
-        whileHover={{ scale: 1.05 }} // Saldo: a bit bigger on hover (Rare UI: 1.025)
+        whileHover={flat ? undefined : { scale: 1.05 }} // Saldo: flat = the liquid flow is the only hover effect
         whileTap={{ scale: 0.96 }}
         transition={flat ? { duration: 0.12, ease: 'easeOut' } : { type: 'spring', stiffness: 450, damping: 22 }}
         {...props}
@@ -172,8 +172,6 @@ export default function LiquidButton({
             )}
           </div>
 
-          {/* Saldo: flat = scale is the only hover effect, no droplets */}
-          {!flat && (<>
           {/* Curated Snappy Liquid Droplets */}
           <LiquidDrop
             left="16%"
@@ -218,7 +216,6 @@ export default function LiquidButton({
             backgroundColor={backgroundColor}
             activeState={activeState}
           />
-          </>)}
         </div>
 
         {/* Crisp Unfiltered Foreground Content (Centered over button, never blurred by SVG filter) */}
