@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
 import { AnimatedTabs } from '../rareui/animated-tab';
 import { MONTH_LOG, WEEK_LOG, kr, type Entry } from '../../data';
 
@@ -29,7 +28,7 @@ export function MoneyLog() {
           activeTab={period}
           onChange={setPeriod}
           className="border-0 bg-[#EEF1F4] shadow-none backdrop-blur-none dark:bg-[#EEF1F4]"
-          pillClassName="bg-[#2D4FEB] shadow-md dark:bg-[#2D4FEB] dark:shadow-md"
+          pillClassName="bg-[#2D4FEB] shadow-none dark:bg-[#2D4FEB] dark:shadow-none"
           activeTextClassName="text-white dark:text-white"
         />
       </div>
@@ -42,27 +41,14 @@ export function MoneyLog() {
           <span role="columnheader" className="hidden p-3 md:block">Type</span>
           <span role="columnheader" className="px-4 py-3 text-right sm:px-6">Beløp</span>
         </div>
-        <AnimatePresence initial={false}>
         {rows.map((r, i) => (
-          <motion.div
-            role="row"
-            key={`${r.name}-${r.date}-${i}`}
-            layout
-            initial={{ opacity: 0, x: -16, height: 0 }}
-            animate={{ opacity: 1, x: 0, height: 'auto' }}
-            exit={{ opacity: 0, x: 16, height: 0 }}
-            transition={{ type: 'spring', stiffness: 420, damping: 32, delay: i >= 6 ? (i - 6) * 0.03 : 0 }}
-            whileHover="hover"
-            className={`${cols} group overflow-hidden border-t border-[#EEF1F4] transition-colors hover:bg-[#F6F8FB]`}
-          >
+          <div role="row" key={i} className={`${cols} group border-t border-[#EEF1F4] transition-colors duration-100 hover:bg-[#F6F8FB]`}>
             <span role="cell" className="flex items-center gap-3 px-4 py-3.5 sm:px-6">
-              <motion.span
-                variants={{ hover: { scale: 1.12, rotate: -6 } }}
-                transition={{ type: 'spring', stiffness: 700, damping: 30, mass: 0.6 }}
-                className={`flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold text-[#1C1D21] transition-colors ${r.amount > 0 ? 'bg-[#97D24A]' : 'bg-[#D6E1FC] group-hover:bg-[#2D4FEB] group-hover:text-white'}`}
+              <span
+                className={`flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold text-[#1C1D21] transition duration-100 ease-out group-hover:-rotate-6 group-hover:scale-110 ${r.amount > 0 ? 'bg-[#97D24A]' : 'bg-[#D6E1FC] group-hover:bg-[#2D4FEB] group-hover:text-white'}`}
               >
                 {r.name[0]}
-              </motion.span>
+              </span>
               <span>
                 <span className="block font-semibold">{r.name}</span>
                 <span className="text-[13px] text-[#5A6752] md:hidden">{r.date} · {r.type}</span>
@@ -71,12 +57,11 @@ export function MoneyLog() {
             <span role="cell" className="hidden px-3 py-3.5 text-[#5A6752] md:block">{r.cat}</span>
             <span role="cell" className="hidden px-3 py-3.5 tabular-nums md:block">{r.date}</span>
             <span role="cell" className="hidden px-3 py-3.5 md:block">
-              <motion.span variants={{ hover: { scale: 1.06 } }} className={`inline-block rounded-full px-2.5 py-1 text-[13px] font-semibold ${badge[r.type]}`}>{r.type}</motion.span>
+              <span className={`inline-block rounded-full px-2.5 py-1 text-[13px] font-semibold ${badge[r.type]}`}>{r.type}</span>
             </span>
             <span role="cell" className={`px-4 py-3.5 text-right font-bold tabular-nums sm:px-6 ${r.amount > 0 ? 'text-[#3F6614]' : 'text-[#B83A3A]'}`}>{kr(r.amount)}</span>
-          </motion.div>
+          </div>
         ))}
-        </AnimatePresence>
       </div>
     </section>
   );

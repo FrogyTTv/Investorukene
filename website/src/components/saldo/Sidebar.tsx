@@ -14,7 +14,7 @@ const items = [
 ];
 
 // Same spring as the Rare UI AnimatedTabs pill
-const spring = { type: 'spring', stiffness: 550, damping: 38, mass: 0.7 } as const;
+const spring = { type: 'spring', stiffness: 900, damping: 50, mass: 0.5 } as const;
 
 export function Sidebar({ active, onSelect }: { active: string; onSelect: (id: string) => void }) {
   const [hovered, setHovered] = useState<string | null>(null);
@@ -33,7 +33,7 @@ export function Sidebar({ active, onSelect }: { active: string; onSelect: (id: s
         <motion.div
           className="flex size-10 items-center justify-center rounded-[11px] bg-[#2D4FEB] text-[21px] font-extrabold"
           variants={{ hover: { rotate: -8, scale: 1.08 } }}
-          transition={{ type: 'spring', stiffness: 700, damping: 30, mass: 0.6 }}
+          transition={{ type: 'spring', stiffness: 900, damping: 45, mass: 0.5 }}
         >
           S
         </motion.div>
@@ -41,10 +41,10 @@ export function Sidebar({ active, onSelect }: { active: string; onSelect: (id: s
       </motion.a>
 
       <ul className="m-0 flex list-none gap-1 overflow-x-auto p-0 [scrollbar-width:none] lg:flex-col lg:overflow-visible" onMouseLeave={() => setHovered(null)}>
-        {items.map(({ id, label, Icon }, i) => {
+        {items.map(({ id, label, Icon }) => {
           const isActive = id === active;
           return (
-            <motion.li key={id} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.025, duration: 0.2 }}>
+            <li key={id}>
               <motion.a
                 href={`#${id}`}
                 onClick={() => onSelect(id)}
@@ -53,7 +53,7 @@ export function Sidebar({ active, onSelect }: { active: string; onSelect: (id: s
                 whileTap={{ scale: 0.96 }}
                 whileHover="hover"
                 className={
-                  'relative flex items-center gap-3 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-[15px] font-medium no-underline transition-colors duration-150 ' +
+                  'relative flex items-center gap-3 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-[15px] font-medium no-underline transition-colors duration-100 ' +
                   (isActive || hovered === id ? 'text-white' : 'text-[#B9BCC6]')
                 }
               >
@@ -67,12 +67,12 @@ export function Sidebar({ active, onSelect }: { active: string; onSelect: (id: s
                     transition={spring}
                   />
                 )}
-                <motion.span className="relative flex" variants={{ hover: { scale: 1.15, rotate: -6 } }} transition={{ type: 'spring', stiffness: 700, damping: 30, mass: 0.6 }}>
+                <motion.span className="relative flex" variants={{ hover: { scale: 1.15, rotate: -6 } }} transition={{ type: 'spring', stiffness: 900, damping: 45, mass: 0.5 }}>
                   <Icon size={20} strokeWidth={1.8} aria-hidden />
                 </motion.span>
                 <motion.span className="relative" variants={{ hover: { x: 2 } }}>{label}</motion.span>
               </motion.a>
-            </motion.li>
+            </li>
           );
         })}
       </ul>
@@ -86,7 +86,7 @@ export function Sidebar({ active, onSelect }: { active: string; onSelect: (id: s
             className="-mx-2 flex cursor-default items-center justify-between rounded-lg px-2 py-1.5 text-sm text-[#B9BCC6] transition-colors hover:bg-[#2E3036] hover:text-white"
           >
             {t}
-            <motion.span variants={{ hover: { x: 4 } }} transition={{ type: 'spring', stiffness: 700, damping: 30, mass: 0.6 }} className="flex">
+            <motion.span variants={{ hover: { x: 4 } }} transition={{ type: 'spring', stiffness: 900, damping: 45, mass: 0.5 }} className="flex">
               <ArrowRight size={16} aria-hidden />
             </motion.span>
           </motion.div>

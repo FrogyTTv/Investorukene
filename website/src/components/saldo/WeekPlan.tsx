@@ -1,6 +1,4 @@
-import { motion } from 'motion/react';
 import { Card, CardTitle } from './Card';
-import { HOVER } from './motion';
 import { DAILY_BUDGET, TODAY_INDEX, WEEK_PLAN } from '../../data';
 
 export function WeekPlan() {
@@ -11,36 +9,23 @@ export function WeekPlan() {
         {WEEK_PLAN.map(({ day, spent }, i) => {
           const over = spent !== null && spent > DAILY_BUDGET;
           const pct = spent === null ? 0 : Math.min(100, (spent / DAILY_BUDGET) * 100);
+          const today = i === TODAY_INDEX;
           return (
-            <motion.li
+            <li
               key={day}
-              whileHover={{ x: 4 }}
-              transition={HOVER}
-              className={'flex items-center gap-3 rounded-[10px] px-2.5 py-1.5 transition-colors ' + (i === TODAY_INDEX ? 'bg-[#EEF3FF] outline-[1.5px] outline-[#2D4FEB] outline-solid' : 'hover:bg-[#F6F8FB]')}
+              className={'flex items-center gap-3 rounded-[10px] px-2.5 py-1.5 transition duration-100 ease-out hover:translate-x-1 ' + (today ? 'bg-[#EEF3FF] outline-[1.5px] outline-[#2D4FEB] outline-solid' : 'hover:bg-[#F6F8FB]')}
             >
               <span className="flex w-9 items-center gap-1 text-sm font-semibold">
                 {day}
-                {i === TODAY_INDEX && (
-                  <span className="relative flex size-1.5" aria-label="i dag">
-                    <motion.span className="absolute inset-0 rounded-full bg-[#2D4FEB]" animate={{ scale: [1, 2.4], opacity: [0.7, 0] }} transition={{ duration: 1.4, repeat: Infinity }} />
-                    <span className="relative size-1.5 rounded-full bg-[#2D4FEB]" />
-                  </span>
-                )}
+                {today && <span className="size-1.5 rounded-full bg-[#2D4FEB]" aria-label="i dag" />}
               </span>
               <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[#EEF1F4]">
-                <motion.div
-                  className="h-full rounded-full"
-                  style={{ background: over ? '#D24A4A' : '#97D24A' }}
-                  initial={{ width: 0 }}
-                  whileInView={{ width: `${pct}%` }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.05 + i * 0.03, type: 'spring', stiffness: 220, damping: 26 }}
-                />
+                <div className="h-full rounded-full" style={{ width: `${pct}%`, background: over ? '#D24A4A' : '#97D24A' }} />
               </div>
               <span className="w-[84px] text-right text-sm tabular-nums">
                 {spent === null ? '–' : spent} / {DAILY_BUDGET}
               </span>
-            </motion.li>
+            </li>
           );
         })}
       </ul>

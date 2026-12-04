@@ -76,9 +76,9 @@ export const AnimatedTabs: React.FC<AnimatedTabsProps> = ({
                 className={cn('absolute inset-0 z-[-1] rounded-full bg-black shadow-xl dark:bg-white dark:shadow-[0_0_20px_rgba(255,255,255,0.3)]', pillClassName)}
                 transition={{
                   type: 'spring',
-                  stiffness: 320,
-                  damping: 32,
-                  mass: 0.9,
+                  stiffness: 700, // Saldo: faster than Rare UI's 320
+                  damping: 45,
+                  mass: 0.6,
                 }}
               />
             )}
@@ -91,7 +91,7 @@ export const AnimatedTabs: React.FC<AnimatedTabsProps> = ({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.15 }}
+                transition={{ duration: 0.08 }}
               />
             )}
 

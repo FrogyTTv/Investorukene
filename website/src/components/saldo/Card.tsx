@@ -1,21 +1,14 @@
 import type { ReactNode } from 'react';
-import { motion } from 'motion/react';
 
+// Shows at once (no entrance animation). Hover: fast border color change only.
 export function Card({ id, className = '', children }: { id?: string; className?: string; children: ReactNode }) {
   return (
-    <motion.section
+    <section
       id={id}
-      className={
-        'box-border min-w-0 rounded-[20px] border border-[#E6E9EE] bg-white p-4 transition-[border-color] duration-150 hover:border-[#D6E1FC] sm:p-6 ' +
-        className
-      }
-      initial={{ opacity: 0, y: 28, scale: 0.985 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ type: 'spring', stiffness: 280, damping: 28 }}
+      className={'box-border min-w-0 rounded-[20px] border border-[#E6E9EE] bg-white p-4 transition-colors duration-100 hover:border-[#D6E1FC] sm:p-6 ' + className}
     >
       {children}
-    </motion.section>
+    </section>
   );
 }
 

@@ -14,7 +14,7 @@ export function TopBar({ onAdd }: { onAdd: () => void }) {
         <span className="relative flex size-9 items-center justify-center">
           <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90" aria-hidden>
             <circle cx="18" cy="18" r="16" fill="none" stroke="#D6E1FC" strokeWidth="4" />
-            <motion.circle cx="18" cy="18" r="16" fill="none" stroke="#2D4FEB" strokeWidth="4" strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: 0.6 }} transition={{ delay: 0.3, duration: 1.2, ease: [0.16, 1, 0.3, 1] }} />
+            <circle cx="18" cy="18" r="16" fill="none" stroke="#2D4FEB" strokeWidth="4" strokeLinecap="round" pathLength={1} strokeDasharray="0.6 1" />
           </svg>
           <span className="relative text-[10px] font-bold text-[#2D4FEB]">60%</span>
         </span>
