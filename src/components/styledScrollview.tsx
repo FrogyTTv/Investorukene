@@ -23,12 +23,15 @@ type StyledScrollViewProps = {
   children: ReactNode;
   stickyHeader?: boolean;
   clipUnderHeader?: boolean;
+  /** Moves the refresh spinner down, e.g. below the status bar when the content bleeds under it. */
+  refreshOffset?: number;
 };
 
 const StyledScrollView = ({
   children,
   stickyHeader,
   clipUnderHeader,
+  refreshOffset,
 }: StyledScrollViewProps) => {
   const scrollViewRef = useRef<ComponentRef<typeof RNScrollView>>(null);
 
@@ -80,6 +83,7 @@ const StyledScrollView = ({
       onRefresh={onRefresh}
       tintColor={spinnerColor}
       colors={[spinnerColor]}
+      progressViewOffset={refreshOffset}
     />
   );
 

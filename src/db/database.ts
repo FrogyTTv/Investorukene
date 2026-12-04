@@ -3,6 +3,24 @@ import type { SQLiteDatabase } from "expo-sqlite";
 export const DATABASE_NAME = "saldo.db";
 const DATABASE_VERSION = 1;
 
+const DATE_KEY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** Parses a YYYY-MM-DD key to a local Date, or null if it is not a real date. */
+export const parseDateKey = (value: unknown) => {
+  if (typeof value !== "string") return null;
+  const match = DATE_KEY_PATTERN.exec(value);
+  if (!match) return null;
+  const [year, month, day] = match.slice(1).map(Number);
+  const date = new Date(year, month - 1, day);
+  // Rejects overflow such as 2026-02-31, which Date would roll into March.
+  // The year check rejects 0000-0099, which Date maps to 1900-1999.
+  return date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day
+    ? date
+    : null;
+};
+
 export const toDateKey = (date: Date) => {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
@@ -87,7 +105,14 @@ export async function getTransactionsForDay(db: SQLiteDatabase, date: string) {
   );
 }
 
-/** Net amount saved per day of the given month, keyed by day of month (1-31). */
+export interface DaySavings {
+  /** Net amount saved that day. */
+  total: number;
+  /** Number of transactions that day. */
+  count: number;
+}
+
+/** Savings per day of the given month, keyed by day of month (1-31). */
 export async function getDailySavings(
   db: SQLiteDatabase,
   year: number,
@@ -95,13 +120,21 @@ export async function getDailySavings(
 ) {
   const start = toDateKey(new Date(year, month, 1));
   const end = toDateKey(new Date(year, month + 1, 1));
-  const rows = await db.getAllAsync<{ day: number; total: number }>(
-    `SELECT CAST(strftime('%d', date) AS INTEGER) AS day, SUM(amount) AS total
+  const rows = await db.getAllAsync<{
+    day: number;
+    total: number;
+    count: number;
+  }>(
+    `SELECT CAST(strftime('%d', date) AS INTEGER) AS day,
+            SUM(amount) AS total,
+            COUNT(*) AS count
      FROM transactions
      WHERE date >= ? AND date < ?
      GROUP BY date`,
     start,
     end,
   );
-  return new Map(rows.map((row) => [row.day, row.total]));
+  return new Map<number, DaySavings>(
+    rows.map(({ day, total, count }) => [day, { total, count }]),
+  );
 }
