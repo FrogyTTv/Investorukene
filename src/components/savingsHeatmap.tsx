@@ -40,6 +40,7 @@ const SAVED_FILL = "#80fa7c";
 const SPENT_FILL = "#fa7c7e";
 const EVEN_FILL = "rgba(255, 255, 255, 0.24)";
 const EMPTY_FILL = "rgba(255, 255, 255, 0.1)";
+const TODAY_RING = "#ffffff";
 
 const fillFor = (value: number, count: number) => {
   if (value > 0) return SAVED_FILL;
@@ -102,6 +103,7 @@ const MonthPage = ({ year, month, width, todayKey }: MonthPageProps) => {
                 return <View key={d} className="flex-1 aspect-square" />;
               }
               const isFuture = isCurrentMonth && day > today.getDate();
+              const isToday = isCurrentMonth && day === today.getDate();
               const dayDate = new Date(year, month, day);
               const date = toDateKey(dayDate);
               const { total: dayTotal, count } = daily.get(day) ?? {
@@ -109,6 +111,8 @@ const MonthPage = ({ year, month, width, todayKey }: MonthPageProps) => {
                 count: 0,
               };
               const fill = fillFor(dayTotal, count);
+              // Today has no colour when its total is 0, so a ring marks it.
+              const ringed = isToday && dayTotal === 0;
               const dateLabel = dayDate.toLocaleDateString("nb-NO", {
                 weekday: "long",
                 day: "numeric",
@@ -127,7 +131,11 @@ const MonthPage = ({ year, month, width, todayKey }: MonthPageProps) => {
                     }
                     onPress={() => openDay(date)}
                     className={`flex-1 rounded-[10px] ${isFuture ? "opacity-40" : ""}`}
-                    style={{ backgroundColor: fill }}
+                    style={{
+                      backgroundColor: fill,
+                      borderWidth: ringed ? 2 : 0,
+                      borderColor: TODAY_RING,
+                    }}
                   />
                 </View>
               );
