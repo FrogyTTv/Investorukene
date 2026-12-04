@@ -10,6 +10,16 @@ type Shortcut = {
   onPress?: () => void;
 };
 
+// Ignores the second tap of a double tap, which would push a screen twice.
+const PRESS_GUARD_MS = 500;
+let lastPress = 0;
+const guarded = (action: () => void) => () => {
+  const now = Date.now();
+  if (now - lastPress < PRESS_GUARD_MS) return;
+  lastPress = now;
+  action();
+};
+
 const SHORTCUTS: Shortcut[] = [
   {
     label: "Legg til",
@@ -42,8 +52,11 @@ export const Shortcuts = () => {
           activeOpacity={0.5}
           accessibilityRole="button"
           accessibilityLabel={label}
-          onPress={onPress}
-          className="items-center gap-[10px]"
+          // A shortcut without an action is not built yet.
+          disabled={!onPress}
+          accessibilityState={{ disabled: !onPress }}
+          onPress={onPress && guarded(onPress)}
+          className={`items-center gap-[10px] ${onPress ? "" : "opacity-40"}`}
         >
           <View className="w-[61px] aspect-square rounded-full bg-surface items-center justify-center">
             <SymbolView

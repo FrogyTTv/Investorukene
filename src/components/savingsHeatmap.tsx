@@ -3,7 +3,7 @@ import { useMonthlySavings } from "@/hooks/useMonthlySavings";
 import { formatKroner } from "@/utils/format";
 import * as Haptics from "expo-haptics";
 import { router, useFocusEffect } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AppState,
   TouchableOpacity,
@@ -199,6 +199,12 @@ export const SavingsHeatmap = () => {
   });
   const [width, setWidth] = useState(0);
   const lastMonth = monthKey(months[months.length - 1]);
+  // The list remounts on a new width or month list, so the page offset is
+  // recalculated instead of keeping a stale scroll position.
+  const listKey = `${width}-${lastMonth}`;
+  // The page last reported by the mounted list. Scroll events arrive faster
+  // than renders, so `page` from state is too old to compare against.
+  const reported = useRef<{ listKey: string; page: number } | null>(null);
 
   // The app can stay open across midnight or a month change, so update
   // "today" and the month list whenever the screen is focused or the app
@@ -231,19 +237,24 @@ export const SavingsHeatmap = () => {
   // Switches the summary as soon as a swipe passes the halfway point.
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const next = Math.round(e.nativeEvent.contentOffset.x / width);
-    if (next !== page && next >= 0 && next < months.length) {
-      setPager((current) => ({ ...current, page: next }));
-      Haptics.selectionAsync();
+    if (next < 0 || next >= months.length) return;
+    if (reported.current?.listKey !== listKey) {
+      // A (re)mounted list can emit other offsets while it moves to its
+      // start page, so ignore events until it has reported that page.
+      if (next === page) reported.current = { listKey, page };
+      return;
     }
+    if (next === reported.current.page) return;
+    reported.current.page = next;
+    setPager((current) => ({ ...current, page: next }));
+    Haptics.selectionAsync();
   };
 
   return (
     <View onLayout={onLayout}>
       {width > 0 && (
         <FlatList
-          // Remounts on a new width or month list, so the page offset is
-          // recalculated instead of keeping a stale scroll position.
-          key={`${width}-${lastMonth}`}
+          key={listKey}
           data={months}
           horizontal
           pagingEnabled
@@ -266,7 +277,8 @@ export const SavingsHeatmap = () => {
           initialNumToRender={1}
         />
       )}
-      <MonthSummary {...months[page]} />
+      {/* The key remounts the summary, so it never shows another month's total. */}
+      <MonthSummary key={monthKey(months[page])} {...months[page]} />
     </View>
   );
 };
