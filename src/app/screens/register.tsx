@@ -1,4 +1,11 @@
-import { TextH1, TextH3, TextP, TextPS } from "@/components/textSystem";
+import { PrimaryButton, SecondaryButton } from "@/components/buttons";
+import {
+  TextDisplay,
+  TextH1,
+  TextH3,
+  TextP,
+  TextPS,
+} from "@/components/textSystem";
 import { addTransaction } from "@/db/database";
 import { useMonthlySavings } from "@/hooks/useMonthlySavings";
 import { formatKroner } from "@/utils/format";
@@ -22,6 +29,7 @@ export default function Register() {
   const [isWithdrawal, setIsWithdrawal] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
+  const [saved, setSaved] = useState<number | null>(null);
   // Set synchronously, so a second tap is ignored before the next render.
   const savingRef = useRef(false);
   const textColor = String(useCSSVariable("--color-text"));
@@ -33,13 +41,6 @@ export default function Register() {
     today.getMonth(),
   );
   const monthName = today.toLocaleDateString("nb-NO", { month: "long" });
-  const dateText = today.toLocaleDateString("nb-NO", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
-  // Only the first letter: Norwegian month names are lower case.
-  const dateLabel = dateText.charAt(0).toUpperCase() + dateText.slice(1);
 
   const amount = Number(digits || "0");
   const signedAmount = isWithdrawal ? -amount : amount;
@@ -55,6 +56,12 @@ export default function Register() {
       // Keeps the digits that fit, so "00" still adds one zero at the limit.
       return next.slice(0, MAX_DIGITS);
     });
+  };
+
+  const setType = (withdrawal: boolean) => {
+    if (withdrawal === isWithdrawal) return;
+    Haptics.selectionAsync();
+    setIsWithdrawal(withdrawal);
   };
 
   const save = async () => {
@@ -73,93 +80,134 @@ export default function Register() {
       return;
     }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    router.back();
+    setSaved(signedAmount);
+    setSaving(false);
   };
+
+  const startOver = () => {
+    savingRef.current = false;
+    setDigits("");
+    setSaved(null);
+  };
+
+  const closeButton = (
+    <TouchableOpacity
+      activeOpacity={0.5}
+      accessibilityRole="button"
+      accessibilityLabel="Lukk"
+      onPress={() => router.back()}
+      hitSlop={10}
+      className="w-[44px] h-[44px] justify-center"
+    >
+      <SymbolView
+        name={{ ios: "xmark", android: "close", web: "close" }}
+        tintColor={textColor}
+        size={20}
+      />
+    </TouchableOpacity>
+  );
+
+  if (saved !== null) {
+    const isDeposit = saved > 0;
+    return (
+      <StyledSafeAreaView
+        edges={["top", "bottom", "left", "right"]}
+        className="flex-1 bg-background"
+      >
+        <View className="flex-1 px-[24px]">
+          <View className="pt-[10px]">{closeButton}</View>
+          <View className="flex-1 gap-[18px] pt-[24px]">
+            <View className="w-[64px] aspect-square rounded-full bg-green items-center justify-center">
+              <SymbolView
+                name={{ ios: "checkmark", android: "check", web: "check" }}
+                tintColor="#ffffff"
+                size={30}
+                weight="bold"
+              />
+            </View>
+            <TextDisplay>
+              {isDeposit ? "Du la til" : "Du tok ut"}{" "}
+              {Math.abs(saved).toLocaleString("nb-NO")} kr
+            </TextDisplay>
+          </View>
+          <View className="gap-[10px] pb-[10px]">
+            <SecondaryButton label="Registrer ny" onPress={startOver} />
+            <PrimaryButton label="Ferdig" onPress={() => router.back()} />
+          </View>
+        </View>
+      </StyledSafeAreaView>
+    );
+  }
 
   return (
     <StyledSafeAreaView
       edges={["top", "bottom", "left", "right"]}
       className="flex-1 bg-background"
     >
-      <View className="flex-row items-center justify-center px-[24px] pt-[10px] pb-[17px]">
-        <TouchableOpacity
-          activeOpacity={0.5}
-          accessibilityRole="button"
-          accessibilityLabel="Tilbake"
-          onPress={() => router.back()}
-          className="absolute left-[24px] top-[10px] w-[51px] aspect-square rounded-full bg-surface items-center justify-center"
-        >
-          <SymbolView
-            name={{
-              ios: "chevron.left",
-              android: "arrow_back_ios_new",
-              web: "arrow_back_ios_new",
-            }}
-            tintColor={textColor}
-            size={18}
-          />
-        </TouchableOpacity>
-        <View className="h-[51px] justify-center">
+      <View className="flex-row items-center px-[24px] pt-[10px]">
+        {closeButton}
+        <View className="flex-1 items-center">
           <TextP className="font-medium">Registrer beløp</TextP>
         </View>
+        <View className="w-[44px]" />
       </View>
 
-      <View className="flex-row gap-2 px-[24px] py-[14px] border-y border-border">
-        <TextP className="text-text-muted">Dato:</TextP>
-        <TextP className="font-medium">{dateLabel}</TextP>
+      <View className="items-center pt-[18px]">
+        <View className="flex-row bg-surface rounded-full p-[4px]">
+          {[
+            { label: "Innskudd", withdrawal: false },
+            { label: "Uttak", withdrawal: true },
+          ].map(({ label, withdrawal }) => {
+            const active = withdrawal === isWithdrawal;
+            return (
+              <TouchableOpacity
+                key={label}
+                activeOpacity={0.7}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+                onPress={() => setType(withdrawal)}
+                className={`h-[36px] px-[18px] rounded-full justify-center ${active ? "bg-background" : ""}`}
+              >
+                <TextPS
+                  className={
+                    active ? "font-medium text-text" : "text-text-muted"
+                  }
+                >
+                  {label}
+                </TextPS>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
       </View>
 
       <View className="flex-1 items-center justify-center gap-2 px-[24px]">
         <TextH1
           numberOfLines={1}
           adjustsFontSizeToFit
-          className={isWithdrawal && amount > 0 ? "text-red" : "text-text"}
+          className={amount === 0 ? "text-text-muted" : "text-text"}
         >
           {isWithdrawal && amount > 0 ? "−" : ""}
           {amount.toLocaleString("nb-NO")} kr
         </TextH1>
-        <TouchableOpacity
-          activeOpacity={0.5}
-          accessibilityRole="button"
-          accessibilityLabel="Bytt mellom innskudd og uttak"
-          onPress={() => {
-            Haptics.selectionAsync();
-            setIsWithdrawal((w) => !w);
-          }}
-          className="flex-row items-center gap-2 py-1 px-3"
-        >
-          <TextP>{isWithdrawal ? "Uttak" : "Innskudd"}</TextP>
-          <SymbolView
-            name={{
-              ios: "arrow.up.arrow.down",
-              android: "swap_vert",
-              web: "swap_vert",
-            }}
-            tintColor={textColor}
-            size={16}
-          />
-        </TouchableOpacity>
+        <TextP className="text-text-muted">
+          Spart i {monthName}: {loading || error ? "–" : formatKroner(total)}
+        </TextP>
       </View>
 
-      <View className="px-[24px] gap-[8px]">
-        <View className="flex-row items-center gap-3 py-[8px]">
-          <View className="w-[40px] aspect-square rounded-full bg-brand" />
-          <View className="flex-1">
-            <TextP className="font-medium">
-              {loading || error ? "–" : formatKroner(total)}
-            </TextP>
-            <TextPS className="text-text-muted">Spart i {monthName}</TextPS>
-          </View>
-          <TouchableOpacity
-            activeOpacity={0.5}
-            onPress={() => setDigits("")}
-            className="bg-surface rounded-full px-[18px] h-[40px] justify-center"
-          >
-            <TextP>Tøm</TextP>
-          </TouchableOpacity>
-        </View>
-
-        <View className="flex-row flex-wrap">
+      <View className="px-[24px] gap-[12px]">
+        {saveFailed && (
+          <TextPS className="text-red text-center">
+            Kunne ikke lagre. Prøv igjen.
+          </TextPS>
+        )}
+        <PrimaryButton
+          label={isWithdrawal ? "Lagre uttak" : "Lagre innskudd"}
+          onPress={save}
+          disabled={amount === 0}
+          loading={saving}
+        />
+        <View className="flex-row flex-wrap pb-[6px]">
           {KEYS.map((key) => (
             <TouchableOpacity
               key={key}
@@ -167,7 +215,8 @@ export default function Register() {
               accessibilityRole="button"
               accessibilityLabel={key === "del" ? "Slett" : key}
               onPress={() => pressKey(key)}
-              className="w-1/3 h-[64px] items-center justify-center"
+              onLongPress={key === "del" ? () => setDigits("") : undefined}
+              className="w-1/3 h-[62px] items-center justify-center"
             >
               {key === "del" ? (
                 <SymbolView
@@ -185,21 +234,6 @@ export default function Register() {
             </TouchableOpacity>
           ))}
         </View>
-
-        {saveFailed && (
-          <TextPS className="text-red text-center">
-            Kunne ikke lagre. Prøv igjen.
-          </TextPS>
-        )}
-        <TouchableOpacity
-          activeOpacity={0.8}
-          accessibilityRole="button"
-          disabled={amount === 0 || saving}
-          onPress={save}
-          className={`bg-brand rounded-full h-[51px] items-center justify-center mt-[8px] mb-[10px] ${amount === 0 ? "opacity-40" : ""}`}
-        >
-          <TextP className="font-medium text-background">Lagre</TextP>
-        </TouchableOpacity>
       </View>
     </StyledSafeAreaView>
   );

@@ -1,5 +1,6 @@
 import StyledScrollView from "@/components/styledScrollview";
-import { TextH2, TextH4, TextP } from "@/components/textSystem";
+import { TextDisplay, TextH4, TextP } from "@/components/textSystem";
+import { MessageCard, TransactionCard } from "@/components/transactionCard";
 import {
   getTransactionsForDay,
   parseDateKey,
@@ -7,7 +8,7 @@ import {
   type Transaction,
 } from "@/db/database";
 import { useFocusQuery } from "@/hooks/useFocusQuery";
-import { formatKroner } from "@/utils/format";
+import { amountColor, capitalizeFirst, formatKroner } from "@/utils/format";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback } from "react";
@@ -62,42 +63,32 @@ function DayContent({ date }: { date: Date }) {
       <Stack.Screen options={{ title }} />
       <StyledScrollView>
         <View className="gap-[18px] pt-[10px]">
-          <View className="bg-surface items-center justify-center gap-2 py-8 px-6 rounded-[27px]">
-            <TextP className="text-text-muted">Spart denne dagen</TextP>
-            <TextH2 className={total < 0 ? "text-red" : "text-text"}>
+          <View className="gap-1 pb-[6px]">
+            <TextP className="text-text-muted">
+              {capitalizeFirst(fullDate)}
+            </TextP>
+            <TextDisplay className={hasResult ? amountColor(total) : ""}>
               {hasResult ? formatKroner(total) : "–"}
-            </TextH2>
-            <TextP className="text-text-muted capitalize">{fullDate}</TextP>
+            </TextDisplay>
+            {hasResult && (
+              <TextP className="text-text-muted">
+                {transactions.length === 1
+                  ? "1 transaksjon"
+                  : `${transactions.length} transaksjoner`}
+              </TextP>
+            )}
           </View>
 
           <View className="gap-[8px]">
             <TextH4>Transaksjoner</TextH4>
             {error ? (
-              <View className="bg-surface flex-row items-center h-[61px] px-6 rounded-[17px]">
-                <TextP className="text-red">
-                  Kunne ikke laste transaksjoner
-                </TextP>
-              </View>
+              <MessageCard text="Kunne ikke laste transaksjoner" isError />
             ) : loading ? (
-              <View className="bg-surface flex-row items-center h-[61px] px-6 rounded-[17px]">
-                <TextP className="text-text-muted">Laster …</TextP>
-              </View>
+              <MessageCard text="Laster …" />
             ) : transactions.length === 0 ? (
-              <View className="bg-surface flex-row items-center h-[61px] px-6 rounded-[17px]">
-                <TextP className="text-text-muted">Ingen transaksjoner</TextP>
-              </View>
+              <MessageCard text="Ingen transaksjoner" />
             ) : (
-              transactions.map(({ id, amount, note }) => (
-                <View
-                  key={id}
-                  className="bg-surface flex-row items-center justify-between h-[61px] px-6 rounded-[17px]"
-                >
-                  <TextP>{note ?? (amount < 0 ? "Uttak" : "Innskudd")}</TextP>
-                  <TextP className={amount < 0 ? "text-red" : "text-text"}>
-                    {formatKroner(amount)}
-                  </TextP>
-                </View>
-              ))
+              <TransactionCard items={transactions} />
             )}
           </View>
         </View>

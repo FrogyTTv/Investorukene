@@ -1,6 +1,6 @@
 import { parseDateKey, toDateKey } from "@/db/database";
 import { useMonthlySavings } from "@/hooks/useMonthlySavings";
-import { formatKroner } from "@/utils/format";
+import { amountColor, capitalizeFirst, formatKroner } from "@/utils/format";
 import * as Haptics from "expo-haptics";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -37,7 +37,6 @@ const buildMonths = (): Month[] => {
 
 const monthKey = ({ year, month }: Month) => `${year}-${month}`;
 
-// The 50% fill appends an alpha byte, so only #rrggbb is accepted.
 const HEX_PATTERN = /^#[0-9a-f]{6}$/i;
 const hexOr = (value: unknown, fallback: string) =>
   typeof value === "string" && HEX_PATTERN.test(value) ? value : fallback;
@@ -86,16 +85,11 @@ const MonthPage = ({ year, month, width, todayKey }: MonthPageProps) => {
     cells.slice(i * 7, i * 7 + 7),
   );
 
-  const styleFor = (value: number, count: number, isToday: boolean) => {
-    if (value === 0) {
-      // Transactions that cancel out are still activity, unlike an empty day.
-      return { fill: count > 0 ? neutral : empty, ring: null };
-    }
-    const accent = value > 0 ? green : red;
-    // Today is filled solid; other days get a 50% fill and a border.
-    return isToday
-      ? { fill: accent, ring: null }
-      : { fill: `${accent}80`, ring: accent };
+  const fillFor = (value: number, count: number) => {
+    if (value > 0) return green;
+    if (value < 0) return red;
+    // Transactions that cancel out are still activity, unlike an empty day.
+    return count > 0 ? neutral : empty;
   };
 
   return (
@@ -115,39 +109,34 @@ const MonthPage = ({ year, month, width, todayKey }: MonthPageProps) => {
                 return <View key={d} className="flex-1 aspect-square" />;
               }
               const isFuture = isCurrentMonth && day > today.getDate();
-              const isToday = isCurrentMonth && day === today.getDate();
               const dayDate = new Date(year, month, day);
               const date = toDateKey(dayDate);
               const { total: dayTotal, count } = daily.get(day) ?? {
                 total: 0,
                 count: 0,
               };
-              const { fill, ring } = styleFor(dayTotal, count, isToday);
+              const fill = fillFor(dayTotal, count);
               const dateLabel = dayDate.toLocaleDateString("nb-NO", {
                 weekday: "long",
                 day: "numeric",
                 month: "long",
               });
               return (
-                <TouchableOpacity
-                  key={d}
-                  activeOpacity={0.5}
-                  disabled={isFuture}
-                  accessibilityRole="button"
-                  accessibilityLabel={
-                    count > 0
-                      ? `${dateLabel}, ${formatKroner(dayTotal)}`
-                      : `${dateLabel}, ingen transaksjoner`
-                  }
-                  onPress={() => openDay(date)}
-                  className={`flex-1 aspect-square rounded-[10px] ${isFuture ? "opacity-40" : ""}`}
-                  style={{
-                    backgroundColor: fill,
-                    // Always the same width so bordered and plain days stay the same size.
-                    borderWidth: 4,
-                    borderColor: ring ?? "transparent",
-                  }}
-                />
+                <View key={d} className="flex-1 aspect-square">
+                  <TouchableOpacity
+                    activeOpacity={0.5}
+                    disabled={isFuture}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      count > 0
+                        ? `${dateLabel}, ${formatKroner(dayTotal)}`
+                        : `${dateLabel}, ingen transaksjoner`
+                    }
+                    onPress={() => openDay(date)}
+                    className={`flex-1 rounded-[10px] ${isFuture ? "opacity-40" : ""}`}
+                    style={{ backgroundColor: fill }}
+                  />
+                </View>
               );
             })}
           </View>
@@ -166,11 +155,11 @@ const MonthSummary = ({ year, month }: Month) => {
 
   return (
     <View className="flex-row justify-between px-[24px] pt-[12px]">
-      <TextP className="text-text-muted capitalize">{monthName}</TextP>
+      <TextP className="text-text-muted">{capitalizeFirst(monthName)}</TextP>
       {error ? (
         <TextP className="text-red">Kunne ikke laste</TextP>
       ) : (
-        <TextP className={total < 0 ? "text-red" : "text-text"}>
+        <TextP className={`font-medium ${loading ? "" : amountColor(total)}`}>
           {loading ? "–" : formatKroner(total)}
         </TextP>
       )}

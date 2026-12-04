@@ -13,7 +13,7 @@ const PercentageDisplay = ({ percentage }: { percentage: number }) => {
     <View className="bg-surface-raised rounded-full overflow-hidden">
       <View
         style={{ width: `${Math.min(100, Math.max(0, percentage))}%` }}
-        className={`bg-brand rounded-full h-[15px]`}
+        className={`bg-text rounded-full h-[15px]`}
       />
     </View>
   );

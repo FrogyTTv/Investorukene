@@ -67,7 +67,7 @@ export default function RootLayout() {
                     />
                     <Stack.Screen
                       name="screens/register"
-                      options={{ headerShown: false }}
+                      options={{ headerShown: false, presentation: "modal" }}
                     />
                   </Stack>
                 </ThemeProvider>

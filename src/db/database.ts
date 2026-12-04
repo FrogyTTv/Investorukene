@@ -105,6 +105,14 @@ export async function getTransactionsForDay(db: SQLiteDatabase, date: string) {
   );
 }
 
+/** The most recent transactions, newest day first and newest entry first within a day. */
+export async function getRecentTransactions(db: SQLiteDatabase, limit = 200) {
+  return db.getAllAsync<Transaction>(
+    "SELECT id, amount, date, note FROM transactions ORDER BY date DESC, id DESC LIMIT ?",
+    limit,
+  );
+}
+
 export interface DaySavings {
   /** Net amount saved that day. */
   total: number;
