@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { MotionConfig } from 'motion/react';
 import { Sidebar } from './components/saldo/Sidebar';
 import { TopBar } from './components/saldo/TopBar';
 import { Banner } from './components/saldo/Banner';
@@ -13,6 +14,7 @@ export default function App() {
   const [active, setActive] = useState('hjem');
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="flex min-h-screen flex-col bg-white text-[#191923] lg:flex-row" style={{ fontFamily: "'Mona Sans', Inter, system-ui, sans-serif" }}>
       <Sidebar active={active} onSelect={setActive} />
       <main className="flex min-w-0 flex-1 flex-col">
@@ -30,5 +32,6 @@ export default function App() {
         </div>
       </main>
     </div>
+    </MotionConfig>
   );
 }

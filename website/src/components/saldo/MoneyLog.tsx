@@ -52,10 +52,17 @@ export function MoneyLog() {
             animate={{ opacity: 1, x: 0, height: 'auto' }}
             exit={{ opacity: 0, x: 16, height: 0 }}
             transition={{ type: 'spring', stiffness: 260, damping: 28, delay: i >= 6 ? (i - 6) * 0.05 : 0 }}
-            className={`${cols} overflow-hidden border-t border-[#EEF1F4] hover:bg-[#F6F8FB]`}
+            whileHover="hover"
+            className={`${cols} group overflow-hidden border-t border-[#EEF1F4] transition-colors hover:bg-[#F6F8FB]`}
           >
             <span role="cell" className="flex items-center gap-3 px-4 py-3.5 sm:px-6">
-              <span className={`flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold text-[#1C1D21] ${r.amount > 0 ? 'bg-[#97D24A]' : 'bg-[#D6E1FC]'}`}>{r.name[0]}</span>
+              <motion.span
+                variants={{ hover: { scale: 1.12, rotate: -6 } }}
+                transition={{ type: 'spring', stiffness: 400, damping: 15 }}
+                className={`flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold text-[#1C1D21] transition-colors ${r.amount > 0 ? 'bg-[#97D24A]' : 'bg-[#D6E1FC] group-hover:bg-[#2D4FEB] group-hover:text-white'}`}
+              >
+                {r.name[0]}
+              </motion.span>
               <span>
                 <span className="block font-semibold">{r.name}</span>
                 <span className="text-[13px] text-[#5A6752] md:hidden">{r.date} · {r.type}</span>
@@ -64,7 +71,7 @@ export function MoneyLog() {
             <span role="cell" className="hidden px-3 py-3.5 text-[#5A6752] md:block">{r.cat}</span>
             <span role="cell" className="hidden px-3 py-3.5 tabular-nums md:block">{r.date}</span>
             <span role="cell" className="hidden px-3 py-3.5 md:block">
-              <span className={`inline-block rounded-full px-2.5 py-1 text-[13px] font-semibold ${badge[r.type]}`}>{r.type}</span>
+              <motion.span variants={{ hover: { scale: 1.06 } }} className={`inline-block rounded-full px-2.5 py-1 text-[13px] font-semibold ${badge[r.type]}`}>{r.type}</motion.span>
             </span>
             <span role="cell" className={`px-4 py-3.5 text-right font-bold tabular-nums sm:px-6 ${r.amount > 0 ? 'text-[#3F6614]' : 'text-[#B83A3A]'}`}>{kr(r.amount)}</span>
           </motion.div>

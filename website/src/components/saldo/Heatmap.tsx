@@ -48,13 +48,15 @@ export function Heatmap() {
       <CardTitle
         right={
           <div className="flex items-center gap-1 rounded-xl border border-[#E1E5EB] p-[3px]">
-            <button type="button" aria-label="Forrige år" onClick={() => setYear(year - 1)} className="flex size-10 cursor-pointer items-center justify-center rounded-[9px] border-0 bg-transparent hover:bg-[#EEF1F4]">
+            <motion.button whileTap={{ scale: 0.85, x: -2 }} type="button" aria-label="Forrige år" onClick={() => setYear(year - 1)} className="flex size-10 cursor-pointer items-center justify-center rounded-[9px] border-0 bg-transparent transition-colors hover:bg-[#D6E1FC] hover:text-[#2D4FEB]">
               <ChevronLeft size={16} aria-hidden />
-            </button>
-            <span className="min-w-11 text-center text-[15px] font-bold">{year}</span>
-            <button type="button" aria-label="Neste år" disabled={year >= TODAY.getFullYear()} onClick={() => setYear(year + 1)} className="flex size-10 cursor-pointer items-center justify-center rounded-[9px] border-0 bg-transparent hover:bg-[#EEF1F4] disabled:cursor-default disabled:opacity-30">
+            </motion.button>
+            <span className="min-w-11 overflow-hidden text-center text-[15px] font-bold">
+              <motion.span key={year} className="inline-block" initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 22 }}>{year}</motion.span>
+            </span>
+            <motion.button whileTap={{ scale: 0.85, x: 2 }} type="button" aria-label="Neste år" disabled={year >= TODAY.getFullYear()} onClick={() => setYear(year + 1)} className="flex size-10 cursor-pointer items-center justify-center rounded-[9px] border-0 bg-transparent transition-colors hover:bg-[#D6E1FC] hover:text-[#2D4FEB] disabled:cursor-default disabled:bg-transparent disabled:text-inherit disabled:opacity-30">
               <ChevronRight size={16} aria-hidden />
-            </button>
+            </motion.button>
           </div>
         }
       >
@@ -78,8 +80,10 @@ export function Heatmap() {
                 {days.map((d) =>
                   d.inYear ? (
                     <LiquidTooltip key={d.key} className="block w-full" text={`${d.date.getDate()}.${d.date.getMonth() + 1}: ${label(d.v)}`}>
-                      <span
-                        className="block aspect-square w-full rounded-[2px]"
+                      <motion.span
+                        whileHover={{ scale: 1.6, zIndex: 10, borderRadius: 4 }}
+                        transition={{ type: 'spring', stiffness: 500, damping: 20 }}
+                        className="relative block aspect-square w-full cursor-pointer rounded-[2px]"
                         style={{
                           background: color(d.v),
                           outline: d.isToday ? '2px solid #1C1D21' : undefined,
@@ -103,7 +107,9 @@ export function Heatmap() {
         </span>
         <span className="flex items-center gap-1">
           Minus
-          {SCALE.map((c) => <span key={c} className="size-[13px] rounded-[3px]" style={{ background: c }} />)}
+          {SCALE.map((c, i) => (
+            <motion.span key={c} className="size-[13px] rounded-[3px]" style={{ background: c }} initial={{ scale: 0 }} whileInView={{ scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.4 + i * 0.05, type: 'spring', stiffness: 400, damping: 15 }} whileHover={{ scale: 1.4 }} />
+          ))}
           Pluss
         </span>
       </div>

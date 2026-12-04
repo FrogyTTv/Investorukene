@@ -1,7 +1,17 @@
-import { motion } from 'motion/react';
+import { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+
+const POINTS = [
+  { x: 40, y: 20, day: '1. des', kr: '2 400 kr' },
+  { x: 95, y: 46, day: '2. des', kr: '2 060 kr' },
+  { x: 150, y: 62, day: '3. des', kr: '1 840 kr' },
+  { x: 210, y: 177, day: '4. des', kr: '300 kr' },
+];
 import { Card, CardTitle } from './Card';
 
 export function BalanceChart() {
+  const [hover, setHover] = useState<number | null>(null);
+  const p = hover === null ? null : POINTS[hover];
   return (
     <Card className="flex-[999_1_300px]">
       <CardTitle right={<span className="text-[13px] text-[#5A6752]">Lønn 16. des</span>}>Saldograf – desember</CardTitle>
@@ -33,6 +43,22 @@ export function BalanceChart() {
           <rect x="222" y="148" width="74" height="24" rx="12" fill="#1C1D21" />
           <text x="259" y="164" textAnchor="middle" fontSize="12" fontWeight="700" fill="#fff">300 kr</text>
         </motion.g>
+        {POINTS.map((pt, i) => (
+          <g key={i} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} className="cursor-pointer">
+            <circle cx={pt.x} cy={pt.y} r="16" fill="transparent" />
+            <motion.circle cx={pt.x} cy={pt.y} fill="#2D4FEB" stroke="#fff" strokeWidth="2" initial={{ r: 0 }} animate={{ r: hover === i ? 7 : 4 }} transition={{ type: 'spring', stiffness: 500, damping: 20 }} />
+          </g>
+        ))}
+        <AnimatePresence>
+          {p && (
+            <motion.g key={p.day} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: 0.15 }} pointerEvents="none">
+              <line x1={p.x} y1={p.y} x2={p.x} y2="200" stroke="#2D4FEB" strokeOpacity="0.3" strokeDasharray="3 3" />
+              <rect x={p.x + 12} y={p.y - 2} width="92" height="38" rx="10" fill="#1C1D21" />
+              <text x={p.x + 22} y={p.y + 14} fontSize="11" fill="#B9BCC6">{p.day}</text>
+              <text x={p.x + 22} y={p.y + 29} fontSize="13" fontWeight="700" fill="#fff">{p.kr}</text>
+            </motion.g>
+          )}
+        </AnimatePresence>
       </svg>
     </Card>
   );
