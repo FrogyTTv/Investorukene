@@ -1,0 +1,63 @@
+# Publishes the Saldo desktop website (website/) to GitHub Pages.
+# The site keeps the old Saldo web app (branch ai-prototype) at the root,
+# and puts the desktop website at /website/:
+#   https://frogyttv.github.io/Investorukene/          -> old web app (ai-prototype)
+#   https://frogyttv.github.io/Investorukene/website/  -> desktop website (this branch)
+name: Deploy website to GitHub Pages
+
+on:
+  push:
+    branches: [feature/desktop-website, claude/project-thread-evgq3j]
+    paths: [website/**, .github/workflows/deploy-website.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ai-prototype
+          path: old-app
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build old web app (root)
+        working-directory: old-app
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build desktop website (/website/)
+        working-directory: website
+        run: |
+          npm ci
+          npx tsc -b
+          npx vite build --base=./ --outDir ../old-app/dist/website --emptyOutDir
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: old-app/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}website/
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
