@@ -7,7 +7,7 @@ name: Deploy website to GitHub Pages
 
 on:
   push:
-    branches: [feature/desktop-website, claude/project-thread-evgq3j]
+    branches: [feature/desktop-website]
     paths: [website/**, .github/workflows/deploy-website.yml]
   workflow_dispatch:
 
