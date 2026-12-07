@@ -3,13 +3,17 @@
 # and puts the desktop website at /website/:
 #   https://frogyttv.github.io/Investorukene/          -> old web app (ai-prototype)
 #   https://frogyttv.github.io/Investorukene/website/  -> desktop website (this branch)
+# The old app is pinned to commit 7f26417 (last ai-prototype build), so a broken
+# ai-prototype tip cannot block a website deploy. To publish old-app changes,
+# update OLD_APP_REF below.
+# A Pages deploy replaces the whole site: this must be the only Pages deployer.
+# Do not run ai-prototype's deploy-pages.yml, or /website/ will disappear.
 name: Deploy website to GitHub Pages
 
 on:
   push:
     branches: [feature/desktop-website]
     paths: [website/**, .github/workflows/deploy-website.yml]
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,7 +22,10 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
+
+env:
+  OLD_APP_REF: 7f26417aa4ce0a5c53d2520c0042a22919502330
 
 jobs:
   build:
@@ -28,7 +35,7 @@ jobs:
 
       - uses: actions/checkout@v4
         with:
-          ref: ai-prototype
+          ref: ${{ env.OLD_APP_REF }}
           path: old-app
 
       - uses: actions/setup-node@v4
@@ -44,6 +51,7 @@ jobs:
       - name: Build desktop website (/website/)
         working-directory: website
         run: |
+          if [ -e ../old-app/dist/website ]; then echo "old app already has dist/website" >&2; exit 1; fi
           npm ci
           npx tsc -b
           npx vite build --base=./ --outDir ../old-app/dist/website --emptyOutDir
